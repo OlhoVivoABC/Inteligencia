@@ -27,6 +27,7 @@ function preparar(){
     const e=t.rs.length?t.rs[0]:ex.get(t.id)||t.todas[0]; if(!e) continue;
     const cls=t.rs.length?new Set(t.rs.map(nome)):new Set([nome(e)]);
     for(const c of cls) MO.push({idt:t.id,nome:t.nome,cl:c,emp:e.emp,gte:e.gte,coord:e.coord,sup:e.sup}) }
+  atualizarPl();
 }
 const noCl=x=>!cluster||(cluster==='nossos'?x.cl==='ABC'||x.cl==='Mogi':x.cl===cluster), noEmp=x=>!empresa||x.emp===empresa;
 
@@ -149,14 +150,15 @@ async function carregarTudo(files){
 }
 $('#btCar').onclick=()=>$('#arq').click(); $('#arq').onchange=e=>{carregarTudo([...e.target.files]);e.target.value=''}; $('#minhaBt').onclick=()=>{escolha=verMinha()?'equipe':'minha';escolherBase()};
 document.addEventListener('dragover',e=>e.preventDefault()); document.addEventListener('drop',e=>{e.preventDefault();carregarTudo([...e.dataTransfer.files])});
-$('#sair').onclick=()=>Acesso.sair(); document.title=NOME_SITE; $('#lkAc').href=SITE_PRODUCAO+'painel.html#acessos'; $('#lkSem').href=SITE_PRODUCAO+'painel.html#sem-cadastro';
+$('#sair').onclick=()=>Acesso.sair(); $('#lkAc').href=SITE_PRODUCAO+'painel.html#acessos'; $('#lkSem').href=SITE_PRODUCAO+'painel.html#sem-cadastro';
 
+abrirPag();
 let aberto=false;
 Acesso.observar(s=>{
   const ok=s.estado==='liberado'; $('#login').hidden=ok; $('#app').hidden=!ok;
   if(!ok){ if(aberto){BASE=OS=MO=[];$('#app').remove();location.reload();return} $('#sair2').hidden=!s.user; cartao(s); return }
   if(aberto) return; aberto=LIBERADO=true; GESTOR=!!s.gestor; $('#quem').textContent=s.user?s.user.email:'modo de conferência'; $('#sair').hidden=!s.user; $('#lkAc').hidden=$('#lkSem').hidden=!GESTOR; if(!GESTOR) $('#btCar').textContent='Atualizar minha base';
-  vazio('Abrindo…'); const er=e=>aviso(erroPt(e));
+  ligarPl(); vazio('Abrindo…'); const er=e=>aviso(erroPt(e));
   for(const t of ['pontos','cad']) Acesso.observarApoio(t,d=>chegouApoio(t,d).catch(er),er);
   Acesso.observarManual(j=>{try{chegouManual(j)}catch(e){er(e)}},er);
   const ver=()=>Acesso.observarBase(baseMudou,e=>vazio('Não foi possível abrir a base',erroPt(e))); GESTOR?ver():Acesso.lerMinha().then(x=>{MINHA=x;ver()});

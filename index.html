@@ -47,6 +47,25 @@ footer{color:#E4D8EE;font-size:12px;padding:12px 2px 0}
 .acesso{background:#fff;color:var(--txt);padding:28px;border-radius:6px}.acesso h2{font-size:22px}.acesso p{color:var(--txt2);line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}.acesso label{display:block;margin-top:14px;font-size:13px;font-weight:600}.acesso input{display:block;width:100%;height:42px;margin-top:5px;padding:0 10px;border:1px solid #8A8886;font-size:16px}.acesso .bt{width:100%;height:44px;margin-top:18px;border:0;background:var(--roxo);color:#fff;font-weight:600}.acesso .pe{display:flex;justify-content:space-between;margin-top:12px}.lk{border:0;background:none;color:var(--roxo);text-decoration:underline;padding:4px 0}.acesso .msg{color:#A3005A;font-weight:600}.acesso .msg.ok{color:#0B6A0B}.acesso .msg:empty{display:none}#sair2{color:#fff}
 @media (max-width:1150px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}.desemp{grid-template-columns:repeat(3,minmax(0,1fr))}.topo{grid-template-columns:auto minmax(0,1fr) auto}.filtros{grid-column:1/-1;grid-row:2;padding-left:18px}}
 @media (max-width:640px){.cards,.desemp{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{min-height:88px}.desemp{grid-template-columns:minmax(0,1fr)!important}.dz{font-size:12px}.dz th{font-size:12px}.topo{grid-template-columns:auto minmax(0,1fr)}.marca{font-size:26px;padding:12px 16px}.atu{grid-column:1/-1;font-size:13px}.atu span{display:inline;margin-left:6px}.filtros{padding:0 0 0 12px;gap:8px}.filtros label{flex:1}.filtros select{width:100%}main{padding:10px 10px 32px}#login{grid-template-columns:minmax(0,1fr);gap:24px;align-content:center;padding:20px}}
+.abas{display:flex;gap:4px;padding:10px 18px 0;overflow-x:auto}.abas a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 18px;white-space:nowrap;border-bottom:4px solid transparent}.abas a:hover{background:rgb(255 255 255/.1)}.abas a[aria-current]{border-bottom-color:var(--mag);background:rgb(255 255 255/.14)}
+/* planejamento */
+html:has(.plan){background:#5B0A78}body.plan{background:linear-gradient(115deg,#2B0A4F 0,#660099 48%,#B8006A 100%) fixed}
+#pl{color:#fff;max-width:1320px;margin:auto}#pl h2{font-size:26px;margin:0;font-weight:800}
+.pl-topo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:8px 0 14px}.pl-cl{display:flex;background:rgb(0 0 0/.28);padding:4px;border-radius:99px}.pl-cl button{border:0;background:none;color:#fff;font-weight:700;padding:7px 22px;border-radius:99px;transition:background .2s}.pl-cl [aria-pressed=true]{background:#fff;color:var(--roxo)}
+.pl-ac{margin-left:auto;display:flex;gap:10px;align-items:center;min-height:36px}.pl-ac button{border:1px solid #fff;background:none;color:#fff;padding:7px 16px;border-radius:99px;font-weight:600}.pl-ac .pri{background:#fff;color:var(--roxo)}
+.pl-corpo{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.pl-tab{display:grid;gap:6px;align-content:start}.ln{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));align-items:center;gap:10px;min-height:58px;padding:4px 18px;background:rgb(24 0 48/.42);border-radius:8px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .2s}
+.ln:not(.cb):not(.tt):hover,.ln:focus-within{background:rgb(24 0 48/.66)}.ln>*{position:relative}.ln .enche{position:absolute;inset:0;background:linear-gradient(90deg,rgb(230 0 126/.25),rgb(230 0 126/.75));transform:scaleX(0);transform-origin:left;transition:transform .7s cubic-bezier(.2,0,0,1)}
+.ln.cb{min-height:30px;background:none;font-size:13px}.ln.cb span:first-child,.nm{text-align:left}.nm small{display:block;font-size:12.5px;font-weight:400}.nm small:empty{display:none}.ln.tt{background:#fff;color:#3B1C63;font-weight:800}
+.ip{width:100%;max-width:104px;border:0;border-bottom:2px solid rgb(255 255 255/.55);background:none;color:#fff;text-align:center;font-weight:700;font-size:24px;padding:3px 0;border-radius:0;font-variant-numeric:tabular-nums}.ip:hover{border-color:#fff}.ip::placeholder{color:#fff;opacity:.6}.ip:focus{outline:0;background:#fff;color:var(--roxo);border-color:var(--mag)}.ip.fino{font-size:20px;font-weight:600}.ip.erro{background:#FFD9EC;color:#7A0044}
+.pl-pu{background:#fff;color:#3B1C63;border-radius:14px;padding:20px 24px;text-align:center;display:flex;flex-direction:column;align-items:center}.pl-pu .rt{font-size:18px;font-weight:700}.pl-pu svg{width:100%;max-width:270px;margin-top:6px}.pl-pu path{fill:none;stroke-width:22}.pl-pu .tr{stroke:#EADFF1}.pl-pu .ar{stroke:var(--mag);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s cubic-bezier(.2,0,0,1),stroke .3s}.pl-pu.bom .ar{stroke:var(--roxo)}#plMeta{stroke:#3B1C63;stroke-width:4}
+#plPU{font-size:66px;line-height:1;margin-top:-66px;font-variant-numeric:tabular-nums;letter-spacing:-2px}#plGap{margin-top:12px;min-height:38px;font-size:14px;color:#5B4A6E}
+.mo{display:flex;align-items:center;gap:10px;margin-top:8px}.mo label{font-weight:700;font-size:18px}.mo button{width:38px;height:38px;border-radius:50%;border:0;background:var(--roxo);color:#fff;font-size:22px;line-height:1}.mo button:hover{background:var(--mag)}.mo .ip{width:92px;color:#3B1C63;border-color:var(--roxo);font-size:30px}.mo .ip::placeholder{color:#3B1C63}
+#plRg{width:100%;margin:14px 0 6px;accent-color:var(--mag)}.lk2{border:0;background:none;color:var(--roxo);text-decoration:underline;text-underline-offset:3px;font-size:13.5px;padding:4px}
+#pl .es-t{font-size:19px;margin:22px 0 10px}.pl-es{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.es{background:rgb(24 0 48/.42);border-radius:8px;padding:12px;text-align:center;transition:background .3s,color .3s}.es>span{display:block;font-weight:600;font-size:15px}.es>.ip{font-size:34px}.es label{display:block;font-size:12.5px;margin-top:8px}.ip.mini{width:44px;font-size:14px;border-bottom-width:1px}.es.acima{background:var(--mag)}.es.dentro{background:#0B7A45}
+@media (max-width:1000px){.pl-corpo{grid-template-columns:minmax(0,1fr)}.pl-pu{order:-1}}
+@media (max-width:640px){.abas{padding:8px 8px 0}.abas a{padding:9px 12px;font-size:14px}.ln{padding:4px 10px;gap:6px;font-size:16px;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr))}.ln.cb{font-size:11.5px}.ip{font-size:18px}.ip.fino{font-size:16px}.nm small{font-size:11px}.pl-es{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-ac{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -55,25 +74,27 @@ footer{color:#E4D8EE;font-size:12px;padding:12px 2px 0}
   <section class="acesso" id="cartao"></section>
 </section>
 <div id="app" hidden>
-  <header class="topo"><div class="marca">vivo</div><h1>Painel de produção diária</h1>
+  <header class="topo"><div class="marca">vivo</div><h1 id="titulo">Painel de produção diária</h1>
     <div class="filtros"><label>Cluster<select id="fCl"></select></label><label>Empresa<select id="fEmp"><option>Todos</option></select></label></div>
     <div class="atu">Atualização até:<span id="atual">–</span></div></header>
+  <nav class="abas" aria-label="Telas"><a href="#producao">Produção diária</a><a href="#planejamento-fds">Planejamento FDS</a><a href="#planejamento-du">Planejamento DU</a></nav>
   <div class="barra"><span id="quem"></span><a id="lkSem" hidden>Sem cadastro</a><a id="lkAc" hidden>Acessos</a><button id="sair" hidden>Sair</button><button class="pri" id="btCar" title="Base do Zeus, tabela de PU e ABERTURA DE HORÁRIO: pode escolher todas juntas">Carregar bases</button><input type="file" id="arq" accept=".xlsx,.xlsm" multiple hidden></div>
   <main>
     <div class="faixa" id="falta" hidden></div>
     <div class="faixa" id="minha" hidden><span id="minhaTxt"></span> <button id="minhaBt"></button></div>
-    <div id="vazio"><h2 id="vzT">Abrindo…</h2><p id="vzX"></p></div>
+    <div id="pProd"><div id="vazio"><h2 id="vzT">Abrindo…</h2><p id="vzX"></p></div>
     <div id="cheio" hidden>
       <div class="cards" id="cards"></div>
       <div class="folha"><h2>Desempenho Operacional</h2><div class="desemp" id="desemp"></div>
         <h2>Desempenho por Cluster</h2><div class="rol"><table id="clus"></table></div></div>
       <div class="folha" id="det" hidden><div class="dt"><h2 id="detTit"></h2><input type="search" id="detQ" placeholder="Buscar" aria-label="Buscar na lista"><button id="detCsv">Exportar</button><button id="detX">Fechar</button></div><div class="rol"><table id="detTab"></table></div></div>
     </div>
+    </div><section id="pl" hidden></section>
     <footer>Desenvolvido e atualizado por: Rafael Lopes</footer>
   </main>
 </div>
 <div class="aviso" id="aviso" role="status"></div>
-<script src="firebase-app-compat.js?v=1"></script><script src="firebase-auth-compat.js?v=1"></script><script src="firebase-firestore-compat.js?v=1"></script>
-<script src="config.js?v=1"></script><script src="base.js?v=1"></script><script src="acesso.js?v=1"></script><script src="comum.js?v=1"></script><script src="entrada.js?v=1"></script><script src="painel.js?v=1"></script>
+<script src="firebase-app-compat.js?v=2"></script><script src="firebase-auth-compat.js?v=2"></script><script src="firebase-firestore-compat.js?v=2"></script>
+<script src="config.js?v=2"></script><script src="base.js?v=2"></script><script src="acesso.js?v=2"></script><script src="comum.js?v=2"></script><script src="entrada.js?v=2"></script><script src="planejamento.js?v=2"></script><script src="painel.js?v=2"></script>
 </body>
 </html>
