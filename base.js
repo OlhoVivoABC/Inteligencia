@@ -8,7 +8,8 @@ const COLS = {
   seg:'Segmento de Cliente', rep:'Contador Defeito Repetido', r1:'Razão completamento 1', r2:'Razão completamento 2', r3:'Razão completamento 3',
   ctx:'Contexto da Pendência', mot:'Motivo da Pendência', dur:'Duração', desl:'Tempo de Deslocamento', venda:'Data de Venda',
   desig:'Designador', pon:'PON', prio:'Tipo de Prioridade', at:'AT', es:'ES', cto:'ID da CTO', endcto:'Endereço CTO', cabo:'Cabo',
-  rede:'Tipo Rede Fibra', cat:'Categorias de Capacidade', bkt:'Cidade para Estatística', slafim:'SLA Fim', login:'Login_Tecnico', dia:'Data Agendada para Execução'
+  rede:'Tipo Rede Fibra', cat:'Categorias de Capacidade', bkt:'Cidade para Estatística', slafim:'SLA Fim', login:'Login_Tecnico', dia:'Data Agendada para Execução',
+  zona:'Zona de trabalho' // coluna O; o site Inteligencia conta só as que começam com Fibra
 };
 const COL_ULTIMA = ['mot'];
 const COL_OBRIG = ['tec','st','tipo','dur','pon'];
@@ -55,9 +56,10 @@ async function lerXlsx(file, andamento, defs=COLS, obrig=COL_OBRIG){
   const linha=x=>{
     const re=/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let m;
     if(!alvo){
-      const cab={}, ult={}; while((m=re.exec(x))){const h=valor(m[2],m[3]).trim(); if(!(h in cab))cab[h]=m[1]; ult[h]=m[1]}
+      const cab={}, ult={}, sem={}; while((m=re.exec(x))){const h=valor(m[2],m[3]).trim(); if(!(h in cab))cab[h]=m[1]; ult[h]=m[1]; const n=semAcento(h); if(!(n in sem))sem[n]=m[1]}
       alvo=new Map(); const falta=[];
-      for(const k in defs){const l=(COL_ULTIMA.includes(k)?ult:cab)[defs[k]]; if(l) alvo.set(l,k); else if(obrig.includes(k)) falta.push(defs[k])}
+      for(const k in defs){const l=(COL_ULTIMA.includes(k)?ult:cab)[defs[k]]||(k==='zona'&&sem[semAcento(defs[k])]); // zona: aceita maiúscula e acento diferentes
+        if(l) alvo.set(l,k); else if(obrig.includes(k)) falta.push(defs[k])}
       if(falta.length) throw new Error('Arquivo não reconhecido. Faltam as colunas: '+falta.join(', '));
       return;
     }

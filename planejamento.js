@@ -9,7 +9,7 @@
    Só o gestor salva (Firestore painel/plan_...). As outras pessoas podem simular, sem gravar. */
 const AT_PL=[['inst','Instalação'],['prev','Preventiva'],['rep','Reparo'],['serv','Serviços'],['me','M.E.'],['ret','Retiradas']];
 const ES_PL=[['altas','Altas'],['b2b','Altas B2B'],['rep','Reparo'],['me','ME'],['serv','Serviços']];
-const PAGS={producao:'Painel de produção diária','planejamento-fds':'Planejamento FDS','planejamento-du':'Planejamento DU'};
+const PAGS={producao:'Produção diária','planejamento-fds':'Planejamento FDS','planejamento-du':'Planejamento DU'};
 const ativPl=r=>/prevent/i.test(r.tipo)?'prev':({'Instalação':'inst','Reparo':'rep','Mudança de endereço':'me','Desconexão':'ret'})[r.nat]||'serv';
 const numPl=s=>{s=String(s??'').trim(); if(!s) return null; const v=parseFloat(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s); return isFinite(v)&&v>=0?v:null};
 const txPl=v=>v==null?'':String(v).replace('.',',');

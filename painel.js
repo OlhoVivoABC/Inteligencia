@@ -3,7 +3,9 @@
    Não iniciada  = "Não iniciada" + "Em rota"            Iniciada = "Iniciada" + "Suspensa"
    Efetividade   = concluídas ÷ (concluídas + não concluídas)
    Projeção      = concluídas + (não iniciadas + iniciadas) × efetividade
-   MO Ativa      = técnicos ativos: mesma conta da Abertura de horário do site Producao
+   Tudo aqui conta só linhas com Zona de trabalho (coluna O) que começa com Fibra.
+   MO Ativa      = técnicos com ordem de cliente no dia em zona Fibra; quem não é ATIVO no cadastro só conta se já concluiu algo.
+                   Sem ordem no dia não entra (é diferente da Abertura de horário do site Producao)
    PU Real       = pontos das concluídas ÷ técnicos que já pontuaram
    PU Projeção   = (pontos feitos + pontos em aberto × efetividade de cada grupo) ÷ MO Ativa
    Atingimento   = PU Projeção ÷ META_PU                 GAP OVER = PU Projeção − META_PU
@@ -15,21 +17,25 @@ const NG=['altas','reparo','me','serv'], ST=[['ni','Não Iniciada'],['nc','Não 
 const grupoDe=r=>({'Instalação':'altas','Reparo':'reparo','Mudança de endereço':'me'})[r.nat]||'serv';
 const situ=r=>conc(r)?'c':nconc(r)?'nc':NAO_INI.test(r.st)?'ni':EM_CURSO.test(r.st)?'ini':'';
 const CL={nossos:'ABC e Mogi',ABC:'ABC',Mogi:'Mogi',Demais:'Demais','':'Todos'};
-let cluster='nossos', empresa='', busca='', DET=null, ordDet={k:'',d:1};
+let cluster='nossos', empresa='', zona='', busca='', DET=null, ordDet={k:'',d:1};
 const abertos=new Set();
 
+const ehFibra=r=>/^FIBRA/.test(semAcento(r.zona||''));
+let semZona=false, TODOS=[]; // TODOS = todo técnico da base, com o motivo de ficar fora da MO
 let OS=[], MO=[]; // ordens válidas e uma linha por técnico em cada cluster
 function preparar(){
   const nome=r=>r.ger||'Demais';
-  OS=BASE.filter(r=>!r.interna&&(r.sx=situ(r))&&(!r.nc||r.sx==='ni')); for(const r of OS){r.gp=grupoDe(r); r.b2=r.gp==='altas'&&ehB2B(r); r.cl=nome(r); r.p1=pontos(r.tipo)}
-  MO=[]; const nc=new Set(BASE.filter(r=>r.nc).map(r=>r.idt)), ex=new Map(EXTRA.map(r=>[r.idt,r]));
-  for(const t of TEC.values()){ if(nc.has(t.id)||!esperado(t)) continue;
-    const e=t.rs.length?t.rs[0]:ex.get(t.id)||t.todas[0]; if(!e) continue;
-    const cls=t.rs.length?new Set(t.rs.map(nome)):new Set([nome(e)]);
-    for(const c of cls) MO.push({idt:t.id,nome:t.nome,cl:c,emp:e.emp,gte:e.gte,coord:e.coord,sup:e.sup}) }
+  semZona=BASE.length>0&&!BASE.some(r=>r.zona); // base guardada antes de o site ler a Zona de trabalho
+  OS=BASE.filter(r=>!r.interna&&(semZona||ehFibra(r))&&(r.sx=situ(r))&&(!r.nc||r.sx==='ni')); for(const r of OS){r.gp=grupoDe(r); r.b2=r.gp==='altas'&&ehB2B(r); r.cl=nome(r); r.p1=pontos(r.tipo)}
+  MO=[]; TODOS=[]; const nc=new Set(BASE.filter(r=>r.nc).map(r=>r.idt)), ex=new Map(EXTRA.map(r=>[r.idt,r]));
+  for(const t of TEC.values()){ if(nc.has(t.id)) continue;
+    const fib=t.rs.filter(ehFibra), l=fib.length?fib:t.rs, e=l[0]||ex.get(t.id)||t.todas[0]; if(!e) continue;
+    const fora=!t.rs.length?'ordem':!fib.length?'zona':!esperado(t)?'inativo':'';
+    for(const c of l.length?new Set(l.map(nome)):[nome(e)]){ const lc=l.filter(r=>nome(r)===c), x={idt:t.id,nome:t.nome,cl:c,emp:e.emp,gte:e.gte,coord:e.coord,sup:e.sup,fora,zs:new Set(lc.map(r=>r.zona)),canc:lc.length>0&&lc.every(r=>!situ(r))};
+      TODOS.push(x); if(!fora&&!semZona) MO.push(x) } }
   atualizarPl();
 }
-const noCl=x=>!cluster||(cluster==='nossos'?x.cl==='ABC'||x.cl==='Mogi':x.cl===cluster), noEmp=x=>!empresa||x.emp===empresa;
+const noCl=x=>!cluster||(cluster==='nossos'?x.cl==='ABC'||x.cl==='Mogi':x.cl===cluster), noEmp=x=>!empresa||x.emp===empresa, noZona=x=>!zona||(x.zs?x.zs.has(zona):x.zona===zona);
 
 /* contas de um conjunto; ref = efetividade usada quando o recorte ainda não baixou nada */
 function contas(os,mo,ref){
@@ -50,14 +56,26 @@ const n0=v=>isFinite(v)&&v?fmt(Math.round(v)):'', pc=v=>isFinite(v)?fx(v*100,0)+
 
 function render(){
   if(!BASE.length) return;
+  if(semZona) return vazio('Nenhuma Zona de trabalho nesta base','Ela foi carregada antes de o site ler essa coluna, ou o arquivo veio sem ela. Carregue a base do Zeus de novo por aqui para contar só as zonas que começam com Fibra.');
+  $('#vazio').hidden=true; $('#cheio').hidden=false;
+  const zs=[...new Set(OS.filter(noCl).map(r=>r.zona))].sort((a,b)=>a.localeCompare(b)); if(zona&&!zs.includes(zona)) zona='';
+  $('#fZona').innerHTML=`<option value="">Todas Fibra</option>`+zs.map(z=>`<option value="${esc(z)}">${esc(z)}</option>`).join(''); $('#fZona').value=zona;
   const emps=[...new Set(MO.concat(OS).filter(noCl).map(x=>x.emp))].filter(e=>e&&e!=='(na fila)').sort((a,b)=>/^\(/.test(a)-/^\(/.test(b)||a.localeCompare(b));
   if(empresa&&!emps.includes(empresa)) empresa='';
   $('#fEmp').innerHTML=`<option value="">Todos</option>`+emps.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join(''); $('#fEmp').value=empresa; $('#fCl').value=cluster;
-  const os=OS.filter(r=>noCl(r)&&noEmp(r)), mo=MO.filter(t=>noCl(t)&&noEmp(t)), X=contas(os,mo);
+  const os=OS.filter(r=>noCl(r)&&noEmp(r)&&noZona(r)), mo=MO.filter(t=>noCl(t)&&noEmp(t)&&noZona(t)), X=contas(os,mo); conferir();
   const chave=cluster+'|'+empresa, mesmo=chave===filtroAnt; filtroAnt=chave; ULT=[os,mo,X];
   verIndicadores(X,mesmo); verGrupos(X); tabelaCluster(os,mo,X,mesmo); verEquipe(mo,X); detalhe(os,mo,X);
 }
 let ULT=null, filtroAnt=null; // ULT = último recorte: busca e ordenação da lista não refazem a página
+/* conferência da MO: quantos técnicos a base traz e por que cada um ficou de fora */
+function conferir(){
+  const T=TODOS.filter(t=>noCl(t)&&noEmp(t)), un=l=>new Set(l.map(t=>t.idt)).size, li=(n,t)=>n?`<li><b>${fmt(n)}</b> ${t}</li>`:'', por=(l,f,max=99)=>{const m=new Map(); for(const t of l) for(const k of f(t)){let s=m.get(k); if(!s)m.set(k,s=new Set()); s.add(t.idt)} const o=[...m].sort((a,b)=>b[1].size-a[1].size); return o.slice(0,max).map(([k,s])=>`${esc(k||'(em branco)')}: ${fmt(s.size)}`).join('; ')+(o.length>max?`; e mais ${o.length-max} zonas`:'')};
+  const den=T.filter(t=>!t.fora), ids=new Set(den.map(t=>t.idt)), f=k=>T.filter(t=>t.fora===k&&!ids.has(t.idt)), z=f('zona'), tot=un(T), MOn=ids.size;
+  $('#contaR').textContent=`MO Ativa: ${fmt(MOn)} de ${fmt(tot)} técnicos encontrados. Ver a conta`;
+  $('#contaL').innerHTML=`<div><h3>Ficaram fora</h3><ul>${li(un(f('ordem')),'sem nenhuma ordem de cliente no dia')}${li(un(z),`com zona que não começa com Fibra (${por(z,t=>t.zs,8)})`)}${li(un(f('inativo')),'com STATUS diferente de ATIVO no cadastro')||''}${tot===MOn?'<li>Ninguém</li>':''}</ul></div>
+    <div><h3>Contam na MO</h3><ul>${li(MOn,'com ordem em zona Fibra')}<li>Por zona: ${por(den,t=>t.zs)||'–'}</li><li>Por empresa: ${por(den,t=>[t.emp])||'–'}</li>${li(un(den.filter(t=>t.canc)),'destes têm só ordem cancelada')}</ul></div>`;
+}
 const NV=['cl','gte','coord','sup'];
 function tabelaCluster(os,mo,X,mesmo){
   const barra=(v,m)=>m>0&&v>0?`<i class="mb" style="--v:${Math.min(100,v/m*100).toFixed(1)}%"></i>`:'';
@@ -104,7 +122,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape') fecharDet()});
 $('#detX').onclick=fecharDet; $('#detQ').oninput=e=>{busca=e.target.value;redet()};
 $('#detCsv').onclick=()=>csv(detC,detL,detC===C_TEC?'tecnicos.csv':'ordens.csv');
 $('#fCl').innerHTML=Object.entries(CL).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
-$('#fCl').onchange=e=>{cluster=e.target.value;render()}; $('#fEmp').onchange=e=>{empresa=e.target.value;render()};
+$('#fCl').onchange=e=>{cluster=e.target.value;render()}; $('#fEmp').onchange=e=>{empresa=e.target.value;render()}; $('#fZona').onchange=e=>{zona=e.target.value;render()};
 
 /* ================= Bases: as mesmas do site Producao ================= */
 let COMP=null, MINHA=null, escolha='', baseId=null, manualJson='';
@@ -112,7 +130,7 @@ const verMinha=()=>!!MINHA&&(escolha?escolha==='minha':!COMP||MINHA.meta.ref>=CO
 function vazio(t,x){$('#vazio').hidden=false;$('#cheio').hidden=true;$('#vzT').textContent=t;$('#vzX').textContent=x||''}
 function refazer(){ if(!BASE.length) return; vincular(BASE); montarEquipe(); preparar(); render() }
 function mostrar(rows,meta){
-  BASE=derivar(rows,meta.ref); META=meta; montarEquipe(); preparar(); $('#vazio').hidden=true; $('#cheio').hidden=false;
+  BASE=derivar(rows,meta.ref); META=meta; montarEquipe(); preparar();
   $('#atual').textContent=new Date(meta.ref).toLocaleString('pt-BR').replace(',',''); render();
 }
 function faixas(){

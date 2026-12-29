@@ -20,7 +20,8 @@ h1{margin:0;line-height:1.05;text-wrap:balance}
 
 /* Topo: uma linha só no computador */
 .topo{position:relative;z-index:5;display:flex;align-items:center;gap:10px 16px;min-height:60px;padding:0 var(--margem) 0 0;color:#fff;background:var(--roxo3)}
-.marca{align-self:stretch;display:flex;align-items:center;padding:0 20px 5px;background:var(--mag);font-size:32px;font-weight:800;font-stretch:112%;letter-spacing:-1.6px}
+.marca{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:0 12px 3px;line-height:.95;background:var(--mag);font-size:32px;font-weight:800;font-stretch:112%;letter-spacing:-1.6px}
+.marca small{margin-top:4px;font-size:11px;font-weight:650;font-stretch:80%;letter-spacing:0;line-height:1.1;white-space:nowrap}
 #titulo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* a aba ativa já mostra o nome da tela */
 .abas{position:relative;display:flex;align-items:center;gap:2px;margin-right:auto}
 .abas a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:42px;padding:0 13px;color:var(--claro);text-decoration:none;font-weight:600;font-stretch:var(--fina);font-size:15px;white-space:nowrap;border-radius:var(--raio-p)}
@@ -73,7 +74,7 @@ footer{color:#fff;font-size:12px;padding:16px 2px 0}
   .plan .atu{padding-left:var(--margem)}.barra{order:1}.filtros{order:2;padding:6px 0 10px var(--margem)}.atu{order:3;padding:6px 0 10px;margin-right:auto}.topo::after{content:"";order:1;width:100%}
 }
 @media (max-width:760px){
-  :root{--margem:12px}.topo{padding-right:0}.marca{height:52px;font-size:27px;padding:0 15px 4px}
+  :root{--margem:12px}.topo{padding-right:0}.marca{height:52px;font-size:25px;padding:0 12px 3px}
   .barra{margin-left:auto;padding-right:8px}.conta summary{padding:0 9px}
   .abas{order:2;width:100%;margin:0;padding:8px var(--margem);gap:0}.abas a{flex:1 1 auto;height:44px;padding:0 6px;font-size:14px;font-stretch:78%}.abas a[aria-current]{font-stretch:88%}.abas .pl-aba{top:8px;height:44px}
   .filtros{order:3;width:100%;padding:6px var(--margem) 8px}.filtros label{flex:1;min-width:0}.filtros select{width:calc(100% + 11px)}

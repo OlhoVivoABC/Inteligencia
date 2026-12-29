@@ -18,7 +18,7 @@ const firebaseConfig = {
 const EMAIL_GESTOR = "olhovivoabcmogi@gmail.com";
 
 // Nome do site
-const NOME_SITE = "Inteligência Vivo";
+const NOME_SITE = "Painel do Núcleo de Inteligência";
 
 // Meta de PU por técnico: usada no Atingimento e no GAP OVER
 const META_PU = 3;

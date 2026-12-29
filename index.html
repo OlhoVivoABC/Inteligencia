@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inteligência Vivo</title>
+<title>Painel do Núcleo de Inteligência</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="lib-tippy.css?v=6">
-<link rel="stylesheet" href="base.css?v=6">
-<link rel="stylesheet" href="producao.css?v=6">
-<link rel="stylesheet" href="planejamento.css?v=6">
-<link rel="stylesheet" href="entrada.css?v=6">
+<link rel="stylesheet" href="lib-tippy.css?v=8">
+<link rel="stylesheet" href="base.css?v=8">
+<link rel="stylesheet" href="producao.css?v=8">
+<link rel="stylesheet" href="planejamento.css?v=8">
+<link rel="stylesheet" href="entrada.css?v=8">
 </head>
 <body>
 <section id="login" hidden>
   <div class="v" aria-hidden="true">vivo</div>
-  <div class="ap"><h1>Painel de produção diária</h1><p>MO ativa, PU, efetividade e atingimento por cluster. O acesso é o mesmo da Gestão de Produção Vivo.</p><button class="lk" id="sair2" hidden>Sair desta conta</button></div>
+  <div class="ap"><h1>Painel do Núcleo de Inteligência</h1><p>MO ativa, PU, efetividade e atingimento por cluster. O acesso é o mesmo da Gestão de Produção Vivo.</p><button class="lk" id="sair2" hidden>Sair desta conta</button></div>
   <section class="acesso" id="cartao" aria-label="Acesso"></section>
 </section>
 <div id="app" hidden>
-  <header class="topo"><div class="marca">vivo</div><h1 id="titulo">Painel de produção diária</h1>
+  <header class="topo"><div class="marca">vivo<small>Núcleo de Inteligência</small></div><h1 id="titulo">Produção diária</h1>
     <nav class="abas" aria-label="Telas"><a href="#producao">Produção diária</a><a href="#planejamento-fds">Planejamento FDS</a><a href="#planejamento-du">Planejamento DU</a></nav>
-    <div class="filtros"><label>Cluster<select id="fCl"></select></label><label>Empresa<select id="fEmp"><option>Todos</option></select></label></div>
+    <div class="filtros"><label>Cluster<select id="fCl"></select></label><label>Empresa<select id="fEmp"><option>Todos</option></select></label><label>Zona de trabalho<select id="fZona"></select></label></div>
     <div class="atu">Atualização até: <span id="atual">–</span></div>
     <div class="barra"><button class="pri" id="btCar" title="Base do Zeus, tabela de PU e ABERTURA DE HORÁRIO: pode escolher todas juntas">Carregar bases</button><input type="file" id="arq" accept=".xlsx,.xlsm" multiple hidden>
       <details class="conta"><summary>Conta</summary><div><span id="quem"></span><a id="lkSem" hidden>Sem cadastro</a><a id="lkAc" hidden>Acessos</a><button id="sair" hidden>Sair</button></div></details></div>
@@ -31,6 +31,7 @@
     <div id="pProd"><div id="vazio"><div class="pecas" aria-hidden="true"></div><h2 id="vzT">Abrindo…</h2><p id="vzX"></p><button id="vzBt" hidden>Escolher as planilhas</button></div>
     <div id="cheio" hidden>
       <section id="cards" aria-label="Indicadores do dia"></section>
+      <details id="conta"><summary id="contaR"></summary><div id="contaL"></div></details>
       <section class="folha"><h2>Desempenho Operacional</h2><div id="desemp"></div></section>
       <section class="folha"><h2>Desempenho por Cluster</h2><div class="rol" id="clusRol" tabindex="0" role="region" aria-label="Tabela por cluster"><table id="clus"></table></div></section>
       <section id="eq" aria-labelledby="eqT"></section>
@@ -42,8 +43,8 @@
 </div>
 <div class="soltar" id="soltar" hidden><b>Solte as planilhas para carregar</b></div>
 <div class="aviso" id="aviso" role="status"></div>
-<script src="firebase-app-compat.js?v=6"></script><script src="firebase-auth-compat.js?v=6"></script><script src="firebase-firestore-compat.js?v=6"></script>
-<script src="lib-gsap.js?v=6"></script><script src="lib-gsap-flip.js?v=6"></script><script src="lib-echarts.js?v=6"></script><script src="lib-number-flow.js?v=6"></script><script src="lib-ogl.js?v=6"></script><script src="lib-tippy.js?v=6"></script><script src="lib-confetti.js?v=6"></script>
-<script src="config.js?v=6"></script><script src="base.js?v=6"></script><script src="acesso.js?v=6"></script><script src="comum.js?v=6"></script><script src="entrada.js?v=6"></script><script src="planejamento.js?v=6"></script><script src="producao-visual.js?v=6"></script><script src="entrada-visual.js?v=6"></script><script src="painel.js?v=6"></script>
+<script src="firebase-app-compat.js?v=8"></script><script src="firebase-auth-compat.js?v=8"></script><script src="firebase-firestore-compat.js?v=8"></script>
+<script src="lib-gsap.js?v=8"></script><script src="lib-gsap-flip.js?v=8"></script><script src="lib-echarts.js?v=8"></script><script src="lib-number-flow.js?v=8"></script><script src="lib-ogl.js?v=8"></script><script src="lib-tippy.js?v=8"></script><script src="lib-confetti.js?v=8"></script>
+<script src="config.js?v=8"></script><script src="base.js?v=8"></script><script src="acesso.js?v=8"></script><script src="comum.js?v=8"></script><script src="entrada.js?v=8"></script><script src="planejamento.js?v=8"></script><script src="producao-visual.js?v=8"></script><script src="entrada-visual.js?v=8"></script><script src="painel.js?v=8"></script>
 </body>
 </html>
