@@ -1,0 +1,28 @@
+/* Visual da entrada (login). A cena (entrada-visual.js) fica atrás; sem WebGL sobra o fundo pintado. */
+#login{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;grid-template:auto 1fr auto/minmax(0,1fr) minmax(0,400px);gap:0 48px;padding:34px 48px 44px;color:#fff;overflow:hidden;
+  background:radial-gradient(75vmax 60vmax at 104% 104%,#DB0078 0,#B10083 42%,transparent 100%),linear-gradient(150deg,#560085,#660099 45%,#7D0A98)}
+#login canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;touch-action:pan-y}
+#login .v{grid-area:1/1;justify-self:start;font-size:46px;line-height:1;font-weight:850;font-stretch:112%;letter-spacing:-.05em}
+.ap{grid-area:3/1;justify-self:start;max-width:620px}
+#login h1{font-size:clamp(34px,4.3vw,64px);line-height:.98;font-weight:850;font-stretch:var(--larga);letter-spacing:-.025em}
+.ap p{margin:14px 0 0;font-size:16px;line-height:1.5;max-width:50ch}
+#login .v,.ap{pointer-events:none}.ap button{pointer-events:auto}
+.acesso{grid-area:1/2/4/3;align-self:center;background:#fff;color:var(--txt);padding:32px 30px 24px;border-radius:26px;box-shadow:0 26px 60px rgb(59 0 80/.45)}
+.acesso h2{margin:0 0 4px;font-size:32px;line-height:1.05;font-weight:850;font-stretch:112%;letter-spacing:-.02em;color:var(--roxo);text-wrap:balance}
+.acesso p{color:var(--txt2);font-size:15px;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}
+.acesso label{display:block;margin-top:16px;font-size:14px;font-weight:650}
+.acesso input{display:block;width:100%;height:50px;margin-top:6px;padding:0 14px;background:#fff;border:2px solid #8C7A99;border-radius:12px;font-size:16px;font-weight:500;transition:border-color .15s}
+.acesso input:hover{border-color:var(--roxo)}.acesso input:focus{border-color:var(--mag);outline:3px solid rgb(230 0 126/.25);outline-offset:0}
+.acesso .bt{width:100%;height:52px;margin-top:20px;border:0;border-radius:12px;background:var(--mag);color:#fff;font-size:17px;font-weight:750;transition:background .15s,transform .15s}
+.acesso .bt:hover{background:#C9006E}.acesso .bt:active{transform:scale(.98)}.acesso .bt:disabled{background:var(--roxo);cursor:progress}
+.acesso .pe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:10px}
+.lk{border:0;background:none;color:var(--roxo);font-weight:650;text-decoration:underline;text-underline-offset:3px;padding:10px 0}.lk:hover{text-decoration-thickness:2px}
+.acesso .msg{color:#A3005A;font-weight:650}.acesso .msg.ok{color:var(--ok)}.acesso .msg:empty{display:none}
+#sair2{color:#fff}#login>:not(.acesso) :focus-visible{outline-color:#fff}
+@media (max-width:860px){
+  #login{grid-template:auto minmax(190px,1fr) auto auto/minmax(0,1fr);padding:20px 16px 16px;gap:0}
+  #login .v{font-size:34px}.ap{grid-area:3/1;margin-bottom:16px}#login h1{font-size:29px}.ap p{display:none}
+  .acesso{grid-area:4/1;width:100%;max-width:460px;justify-self:center;padding:22px 20px 12px;border-radius:22px}.acesso h2{font-size:26px}.acesso label{margin-top:11px}.acesso .bt{margin-top:16px}
+}
+@media (max-height:560px) and (min-width:861px){.ap p{display:none}#login{padding-block:20px}}
+@media (prefers-reduced-motion:reduce){.acesso *{transition:none!important}}

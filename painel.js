@@ -54,19 +54,22 @@ function render(){
   if(empresa&&!emps.includes(empresa)) empresa='';
   $('#fEmp').innerHTML=`<option value="">Todos</option>`+emps.map(e=>`<option value="${esc(e)}">${esc(e)}</option>`).join(''); $('#fEmp').value=empresa; $('#fCl').value=cluster;
   const os=OS.filter(r=>noCl(r)&&noEmp(r)), mo=MO.filter(t=>noCl(t)&&noEmp(t)), X=contas(os,mo);
-  $('#cards').innerHTML=[['MO Ativa',fmt(X.mo),'mo','Técnicos ativos no dia'],['PU Real',fx(X.real,2),'','Pontos concluídos ÷ técnicos que já pontuaram'],['PU Projeção',fx(X.pp,2),'','Pontos feitos mais os em aberto × efetividade, por técnico ativo'],['Produção Zero',fmt(X.zero),'zero','Técnicos ativos que ainda não pontuaram'],[`Produção <${fx(PU_BAIXA,1)}`,fmt(X.baixa),'baixa','Técnicos que pontuaram, mas menos que '+fx(PU_BAIXA,1)],['Não Iniciado',fmt(X.ni),'ni','Ordens não iniciadas e em rota'],['Não Iniciado x MO',fx(X.nxm,2),'','Não iniciadas ÷ MO Ativa'],['Efetividade',pc(X.ef),'','Concluídas ÷ (concluídas + não concluídas)'],['Atingimento',pc(X.at),'','PU Projeção ÷ meta de '+fx(META_PU,1)],['GAP OVER',fx(X.gap,2),'','PU Projeção − meta de '+fx(META_PU,1)]]
-    .map(([t,v,k,d])=>k?`<button class="card" data-det="${k}" title="${d}. Clique para ver a lista"><span>${t}</span><b>${v}</b></button>`:`<div class="card" title="${d}"><span>${t}</span><b>${v}</b></div>`).join('');
-  $('#desemp').innerHTML=GR.map(([k,t])=>{const g=X.g[k]; return `<table class="dz"><thead><tr><th>${t}</th><th>Desempenho</th></tr></thead><tbody>${ST.map(([s,n])=>`<tr><td>${n}</td><td>${g[s]?`<button data-det="${k}|${s}" title="Ver as ordens">${fmt(g[s])}</button>`:''}</td></tr>`).join('')}<tr><td>Projeção</td><td>${n0(g.proj)}</td></tr><tr class="ef"><td>Efetividade</td><td>${g.c?pc(g.ef):''}</td></tr></tbody></table>`}).join('');
-  tabelaCluster(os,mo,X); detalhe(os,mo,X);
+  const chave=cluster+'|'+empresa, mesmo=chave===filtroAnt; filtroAnt=chave; ULT=[os,mo,X];
+  verIndicadores(X,mesmo); verGrupos(X); tabelaCluster(os,mo,X,mesmo); verEquipe(mo,X); detalhe(os,mo,X);
 }
+let ULT=null, filtroAnt=null; // ULT = último recorte: busca e ordenação da lista não refazem a página
 const NV=['cl','gte','coord','sup'];
-function tabelaCluster(os,mo,X){
-  const cel=c=>`<td>${fmt(c.mo)}</td><td>${fx(c.real,2)}</td><td>${fx(c.pp,2)}</td><td>${n0(c.zero)}</td><td>${n0(c.baixa)}</td><td>${n0(c.ni)}</td><td>${fx(c.nxm,2)}</td><td>${fx(c.med,2)}</td><td>${pc(c.ef)}</td><td class="at">${farol(c.at)}${pc(c.at)}</td>`+GR.map(([k],i)=>`<td class="${i%2?'':'bg'}">${n0(c.g[k].c)}</td><td class="${i%2?'':'bg'}">${n0(c.g[k].proj)}</td>`).join('');
+function tabelaCluster(os,mo,X,mesmo){
+  const barra=(v,m)=>m>0&&v>0?`<i class="mb" style="--v:${Math.min(100,v/m*100).toFixed(1)}%"></i>`:'';
+  // microbarras: MO e não iniciadas contra o maior irmão do mesmo nível; efetividade de 0 a 100%; atingimento contra a meta; concluída contra a projeção
+  const cel=(c,M)=>`<td class="b">${fmt(c.mo)}${barra(c.mo,M.mo)}</td><td>${fx(c.real,2)}</td><td>${fx(c.pp,2)}</td><td>${n0(c.zero)}</td><td>${n0(c.baixa)}</td><td class="b">${n0(c.ni)}${barra(c.ni,M.ni)}</td><td>${fx(c.nxm,2)}</td><td>${fx(c.med,2)}</td><td class="b">${pc(c.ef)}${barra(c.ef,1)}</td><td class="at b ${c.at>=1?'ok':c.at>=.9?'med':'ruim'}">${farol(c.at)}${pc(c.at)}${barra(c.at,1)}</td>`+GR.map(([k],i)=>`<td class="g${i%2?'':' bg'}">${n0(c.g[k].c)}</td><td class="b${i%2?'':' bg'}">${n0(c.g[k].proj)}${barra(c.g[k].c,c.g[k].proj)}</td>`).join('');
   const nivel=(o,m,i,ch,ref)=>{const k=NV[i], go=grupos(o,k), gm=grupos(m,k), L=[...new Set([...go.keys(),...gm.keys()])].map(v=>({v,o:go.get(v)||[],m:gm.get(v)||[]})); 
     for(const l of L) l.c=contas(l.o,l.m,ref);
     L.sort((a,b)=>i?/^\(/.test(a.v)-/^\(/.test(b.v)||b.c.mo-a.c.mo||a.v.localeCompare(b.v):['ABC','Mogi','Demais'].indexOf(a.v)-['ABC','Mogi','Demais'].indexOf(b.v));
-    return L.map(l=>{const c=ch+'›'+l.v, sub=i<3&&!!APOIO.cad, ab=sub&&abertos.has(c); return `<tr class="l${i}"><td>${sub?`<button class="mais" data-c="${esc(c)}" aria-expanded="${ab}" aria-label="${ab?'Fechar':'Abrir'} ${esc(l.v)}">${ab?'−':'+'}</button>`:'<span class="mais vz"></span>'}${esc(l.v)}</td>${cel(l.c)}</tr>`+(ab?nivel(l.o,l.m,i+1,c,l.c):'')}).join('')};
-  $('#clus').innerHTML=`<thead><tr><th>Cluster</th><th>MO Ativa</th><th>PU Real</th><th>PU Proj</th><th>Prod. 0</th><th>Prod. &lt;${fx(PU_BAIXA,1)}</th><th>Não Iniciada</th><th>Não Iniciado x MO</th><th>Média</th><th>Efet.</th><th>Ating</th>${GR.map(([k,t,p],i)=>`<th class="${i%2?'':'bg'}">${k==='b2b'?'B2B':t}</th><th class="${i%2?'':'bg'}">${p}</th>`).join('')}</tr></thead><tbody>${nivel(os,mo,0,'',X)}</tbody><tfoot><tr><td><span class="mais vz"></span>Total</td>${cel(X)}</tr></tfoot>`;
+    const M={mo:Math.max(...L.map(l=>l.c.mo)),ni:Math.max(...L.map(l=>l.c.ni))};
+    return L.map(l=>{const c=ch+'›'+l.v, sub=i<3&&!!APOIO.cad, ab=sub&&abertos.has(c); return `<tr class="l${i}${ab?' ab':''}" data-l="${esc(c)}"><td>${sub?`<button class="mais" data-c="${esc(c)}" aria-expanded="${ab}" aria-label="${ab?'Fechar':'Abrir'} ${esc(l.v)}">${esc(l.v)}</button>`:`<span class="mais vz">${esc(l.v)}</span>`}</td>${cel(l.c,M)}</tr>`+(ab?nivel(l.o,l.m,i+1,c,l.c):'')}).join('')};
+  const html=`<thead><tr><th>Cluster</th><th>MO Ativa</th><th>PU Real</th><th>PU Proj</th><th>Prod. 0</th><th>Prod. &lt;${fx(PU_BAIXA,1)}</th><th>Não Iniciada</th><th>Não Iniciado x MO</th><th>Média</th><th>Efet.</th><th>Ating</th>${GR.map(([k,t,p],i)=>`<th class="g${i%2?'':' bg'}">${k==='b2b'?'B2B':t}</th><th class="${i%2?'':'bg'}">${p}</th>`).join('')}</tr></thead><tbody>${nivel(os,mo,0,'',X)}</tbody><tfoot><tr data-l="total"><td><span class="mais vz">Total</span></td>${cel(X,{mo:0,ni:0})}</tr></tfoot>`;
+  trocarTabela($('#clus'),html,mesmo);
 }
 
 /* ---------- lista que abre ao clicar em um número ---------- */
@@ -74,25 +77,31 @@ const C_TEC=[['nome','Técnico'],['sup','Supervisor'],['coord','Coordenador'],['
 const C_OS=[['pon','PON'],['st','Status'],['tipo','Tipo de atividade'],['tec','Técnico / fila'],['sup','Supervisor'],['gte','Gerente'],['emp','Empresa'],['janela','Janela'],['cidade','Cidade'],['at','AT'],['mot','Motivo'],['desig','Designador']];
 let detL=[], detC=[];
 function detalhe(os,mo,X){
-  const d=$('#det'); d.hidden=!DET; if(!DET) return; let tit;
+  verDetalhe(!!DET); if(!DET) return; let tit;
   if(['mo','zero','baixa'].includes(DET)){
     detC=C_TEC; const g=grupos(os.filter(r=>!r.fila),'idt'), v=new Set(); tit={mo:'MO Ativa',zero:'Produção Zero',baixa:'Produção <'+fx(PU_BAIXA,1)}[DET];
     detL=mo.filter(t=>!v.has(t.idt)&&v.add(t.idt)).map(t=>{const rs=g.get(t.idt)||[],n=s=>rs.filter(r=>r.sx===s).length;return {...t,pu:X.pt.get(t.idt)||0,c:n('c'),nc:n('nc'),ini:n('ini'),ni:n('ni')}}).filter(t=>DET==='mo'||(DET==='zero'?!(t.pu>0):t.pu>0&&t.pu<PU_BAIXA));
   } else {
-    detC=C_OS; const [k,s]=DET.split('|'); tit=s?GR.find(g=>g[0]===k)[1]+' · '+ST.find(x=>x[0]===s)[1]:'Não Iniciado';
+    detC=C_OS; const [k,s]=DET.split('|'); tit=s?GR.find(g=>g[0]===k)[1]+' ('+ST.find(x=>x[0]===s)[1]+')':'Não Iniciado';
     detL=os.filter(r=>s?r.sx===s&&(k==='b2b'?r.b2:r.gp===k):r.sx==='ni');
   }
   const q=semAcento(busca); if(q) detL=detL.filter(r=>detC.some(([k])=>semAcento(String(r[k]??'')).includes(q)));
   const o=detC.some(c=>c[0]===ordDet.k)?ordDet:{k:detC===C_TEC?'pu':'janela',d:1};
   detL=detL.slice().sort((a,b)=>(typeof a[o.k]==='number'?a[o.k]-b[o.k]:String(a[o.k]??'').localeCompare(String(b[o.k]??''),'pt-BR'))*o.d);
   $('#detTit').textContent=`${tit}: ${fmt(detL.length)} ${detC===C_TEC?(detL.length===1?'técnico':'técnicos'):(detL.length===1?'ordem':'ordens')}${detL.length>300?' (mostrando 300; exporte para ver tudo)':''}`;
-  $('#detTab').innerHTML=`<thead><tr>${detC.map(([k,t,n])=>`<th class="${n?'n':''}"><button data-o="${k}">${t}${o.k===k?(o.d>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${detL.slice(0,300).map(r=>`<tr>${detC.map(([k,,n])=>`<td class="${n?'n':''}">${k==='pu'?fx(r[k],2):esc(n?r[k]||'':r[k]||'–')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${detC.length}">Nada encontrado</td></tr>`}</tbody>`;
+  $('#detTab').innerHTML=`<thead><tr>${detC.map(([k,t,n])=>`<th class="${n?'n':''}"${o.k===k?` aria-sort="${o.d>0?'ascending':'descending'}"`:''}><button data-o="${k}">${t}${o.k===k?(o.d>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr></thead><tbody>${detL.slice(0,300).map(r=>`<tr>${detC.map(([k,,n])=>`<td class="${n?'n':''}">${k==='pu'?`<i class="sit ${sitPU(r[k])}"></i>`+fx(r[k],2):esc(n?r[k]||'':r[k]||'–')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${detC.length}">Nada encontrado</td></tr>`}</tbody>`;
+}
+const redet=()=>ULT&&detalhe(...ULT);
+function abrirDet(k,q,origem){ // clicar de novo no mesmo número fecha
+  const igual=DET===k&&busca===q; DET=igual?null:k; busca=$('#detQ').value=igual?'':q; redet(); if(DET) mostrarOrigem(origem);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.det){DET=DET===b.dataset.det?null:b.dataset.det; busca=$('#detQ').value=''; render(); if(DET)$('#det').scrollIntoView({behavior:'smooth',block:'nearest'})}
-  else if(b.dataset.c){const c=b.dataset.c; abertos.has(c)?abertos.delete(c):abertos.add(c); render(); const n=[...document.querySelectorAll('.mais[data-c]')].find(x=>x.dataset.c===c); if(n)n.focus()}
-  else if(b.dataset.o){const k=b.dataset.o; ordDet={k,d:ordDet.k===k?-ordDet.d:1}; render()}});
-$('#detX').onclick=()=>{DET=null;render()}; $('#detQ').oninput=e=>{busca=e.target.value;render()};
+  if(b.dataset.det) abrirDet(b.dataset.det,b.dataset.q||'',b);
+  else if(b.dataset.c){const c=b.dataset.c; abertos.has(c)?abertos.delete(c):abertos.add(c); if(!ULT) return; tabelaCluster(...ULT); [...document.querySelectorAll('.mais[data-c]')].find(x=>x.dataset.c===c)?.focus({preventScroll:true})}
+  else if(b.dataset.o){const k=b.dataset.o; ordDet={k,d:ordDet.k===k?-ordDet.d:1}; redet(); $(`#detTab [data-o="${k}"]`)?.focus({preventScroll:true})}});
+const fecharDet=()=>{if(!DET) return; DET=null; redet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape') fecharDet()});
+$('#detX').onclick=fecharDet; $('#detQ').oninput=e=>{busca=e.target.value;redet()};
 $('#detCsv').onclick=()=>csv(detC,detL,detC===C_TEC?'tecnicos.csv':'ordens.csv');
 $('#fCl').innerHTML=Object.entries(CL).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
 $('#fCl').onchange=e=>{cluster=e.target.value;render()}; $('#fEmp').onchange=e=>{empresa=e.target.value;render()};
