@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inteligência Vivo</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--roxo:#660099;--esc:#3B1C63;--mag:#E6007E;--lar:#FFA500;--pele:#FBE5DB;--txt:#252423;--txt2:#5B5957;--fundo:#F2F1F2;--linha:#E1DFDD}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#4B2A78}body{margin:0;min-height:100vh;font-family:"Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--txt);background:linear-gradient(120deg,#35175A 0,#4B2A78 45%,#7A3F94 100%) fixed}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:1px}
+.topo{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px 26px;align-items:center;color:#fff;padding:0 18px 0 0}
+.marca{background:var(--roxo);align-self:stretch;display:flex;align-items:center;padding:14px 24px;font-size:36px;font-weight:700;letter-spacing:-1.5px}
+h1{margin:0;font-size:clamp(20px,2.3vw,32px);line-height:1.1;font-weight:800;text-transform:uppercase;text-wrap:balance}
+.filtros{display:flex;gap:14px}.filtros label{font-size:12px;font-weight:600}.filtros select{display:block;margin-top:5px;width:180px;height:32px;padding:0 6px;background:#4B2A78;color:#fff;border:1px solid #CDB9DF;border-radius:0;font-weight:600}
+.atu{text-align:center;font-weight:700;font-size:16px}.atu span{display:block;margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
+.barra{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:flex-end;padding:7px 18px;color:#fff;font-size:12.5px;background:rgb(0 0 0/.18)}
+.barra a,.barra button{color:#fff;background:none;border:0;padding:3px 0;text-decoration:underline;text-underline-offset:3px}.barra .pri{background:#fff;color:var(--roxo);text-decoration:none;font-weight:600;padding:5px 12px;border-radius:3px}.barra .pri:disabled{opacity:.6}
+#quem{margin-right:auto;overflow-wrap:anywhere}
+main{padding:12px 18px 40px}
+.cards{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.card{background:var(--fundo);border:0;border-radius:6px;min-height:104px;padding:12px 6px;text-align:center;display:grid;grid-template-rows:34px 1fr;align-items:center;box-shadow:0 1px 4px rgb(0 0 0/.3)}
+.card span{font-size:12.5px;font-weight:600;line-height:1.25}.card b{font-size:clamp(20px,2vw,30px);font-variant-numeric:tabular-nums}
+button.card:hover{background:#fff;box-shadow:inset 0 -4px 0 var(--mag),0 1px 4px rgb(0 0 0/.3)}
+.folha{background:var(--fundo);border-radius:6px;padding:12px 14px 16px}
+h2{font-size:18px;margin:0 0 8px}.folha h2:not(:first-child){margin-top:20px}
+.desemp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dz{width:100%;font-weight:600}.dz th{background:var(--roxo);color:#fff;padding:5px 6px 9px;font-size:14px}.dz th+th,.dz td+td{border-left:1px solid #6FA8DC;text-align:center}
+.dz td{padding:2px 5px;height:25px;background:#fff;white-space:nowrap}.dz tr:nth-child(even) td{background:#EBEAEB}.dz tr.ef td+td{background:var(--lar);font-weight:700}
+.dz button{border:0;background:none;padding:0 10px;font-weight:600}.dz button:hover{color:var(--roxo);text-decoration:underline}
+.rol{overflow:auto}
+#clus{width:100%;font-size:13.5px}#clus th{background:var(--roxo);color:#fff;padding:5px 6px;vertical-align:top;line-height:1.2}#clus th.bg{background:var(--pele);color:var(--txt)}
+#clus td{text-align:center;padding:5px 6px;background:#fff;border-bottom:1px solid var(--linha);white-space:nowrap}#clus td.bg{background:var(--pele)}#clus td:first-child,#clus th:first-child{text-align:left;position:sticky;left:0;z-index:1}
+#clus tfoot td{font-weight:700;border-top:2px solid var(--roxo)}#clus .l0 td{font-weight:600}#clus .l1 td:first-child{padding-left:24px}#clus .l2 td:first-child{padding-left:42px}#clus .l3 td:first-child{padding-left:60px;color:var(--txt2)}
+.mais{display:inline-block;width:18px;height:18px;line-height:14px;padding:0;margin-right:7px;border:1px solid #8A8886;background:#fff;border-radius:2px;text-align:center;vertical-align:-3px}.mais.vz{border:0;background:none}
+.farol{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;background:#E8483F}.farol.med{background:#F2B01E}.farol.ok{background:#2E9E4F}
+#det{margin-top:10px}.dt{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}.dt h2{margin:0 auto 0 0}.dt input{height:32px;padding:0 8px;border:1px solid #8A8886;background:#fff;width:220px}.dt button{height:32px;padding:0 12px;border:1px solid var(--roxo);background:#fff;color:var(--roxo)}
+#det .rol{max-height:440px}#detTab{width:100%;font-size:13px}#detTab th{position:sticky;top:0;background:var(--roxo);text-align:left}#detTab th button{background:none;border:0;color:#fff;font-weight:600;padding:6px 8px;white-space:nowrap}#detTab td{padding:5px 8px;background:#fff;border-bottom:1px solid var(--linha);white-space:nowrap}#detTab .n{text-align:right}
+.faixa{background:#fff;border-left:5px solid var(--mag);padding:8px 12px;margin-bottom:10px}.faixa button{border:0;background:none;color:var(--roxo);text-decoration:underline}
+#vazio{background:var(--fundo);border-radius:6px;padding:60px 24px;text-align:center}#vazio p{color:var(--txt2);max-width:52ch;margin:0 auto}
+footer{color:#E4D8EE;font-size:12px;padding:12px 2px 0}
+.aviso{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#252423;color:#fff;padding:10px 18px;display:none;z-index:9;max-width:90vw}
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:48px;align-items:center;max-width:1080px;margin:auto;padding:32px;color:#fff}#login h1{font-size:clamp(32px,5vw,58px)}#login .v{font-size:32px;font-weight:700;letter-spacing:-1.5px;margin-bottom:20px}#login>div>p{color:#E4D8EE;font-size:16px;line-height:1.5;max-width:44ch}
+.acesso{background:#fff;color:var(--txt);padding:28px;border-radius:6px}.acesso h2{font-size:22px}.acesso p{color:var(--txt2);line-height:1.5;margin:8px 0 0;overflow-wrap:anywhere}.acesso label{display:block;margin-top:14px;font-size:13px;font-weight:600}.acesso input{display:block;width:100%;height:42px;margin-top:5px;padding:0 10px;border:1px solid #8A8886;font-size:16px}.acesso .bt{width:100%;height:44px;margin-top:18px;border:0;background:var(--roxo);color:#fff;font-weight:600}.acesso .pe{display:flex;justify-content:space-between;margin-top:12px}.lk{border:0;background:none;color:var(--roxo);text-decoration:underline;padding:4px 0}.acesso .msg{color:#A3005A;font-weight:600}.acesso .msg.ok{color:#0B6A0B}.acesso .msg:empty{display:none}#sair2{color:#fff}
+@media (max-width:1150px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}.desemp{grid-template-columns:repeat(3,minmax(0,1fr))}.topo{grid-template-columns:auto minmax(0,1fr) auto}.filtros{grid-column:1/-1;grid-row:2;padding-left:18px}}
+@media (max-width:640px){.cards,.desemp{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{min-height:88px}.desemp{grid-template-columns:minmax(0,1fr)!important}.dz{font-size:12px}.dz th{font-size:12px}.topo{grid-template-columns:auto minmax(0,1fr)}.marca{font-size:26px;padding:12px 16px}.atu{grid-column:1/-1;font-size:13px}.atu span{display:inline;margin-left:6px}.filtros{padding:0 0 0 12px;gap:8px}.filtros label{flex:1}.filtros select{width:100%}main{padding:10px 10px 32px}#login{grid-template-columns:minmax(0,1fr);gap:24px;align-content:center;padding:20px}}
+</style>
+</head>
+<body>
+<section id="login" hidden>
+  <div><div class="v">vivo</div><h1>Painel de produção diária</h1><p>MO ativa, PU real e projetado, efetividade e atingimento por cluster. O acesso é o mesmo da Gestão de Produção Vivo.</p><button class="lk" id="sair2" hidden>Sair desta conta</button></div>
+  <section class="acesso" id="cartao"></section>
+</section>
+<div id="app" hidden>
+  <header class="topo"><div class="marca">vivo</div><h1>Painel de produção diária</h1>
+    <div class="filtros"><label>Cluster<select id="fCl"></select></label><label>Empresa<select id="fEmp"><option>Todos</option></select></label></div>
+    <div class="atu">Atualização até:<span id="atual">–</span></div></header>
+  <div class="barra"><span id="quem"></span><a id="lkSem" hidden>Sem cadastro</a><a id="lkAc" hidden>Acessos</a><button id="sair" hidden>Sair</button><button class="pri" id="btCar" title="Base do Zeus, tabela de PU e ABERTURA DE HORÁRIO: pode escolher todas juntas">Carregar bases</button><input type="file" id="arq" accept=".xlsx,.xlsm" multiple hidden></div>
+  <main>
+    <div class="faixa" id="falta" hidden></div>
+    <div class="faixa" id="minha" hidden><span id="minhaTxt"></span> <button id="minhaBt"></button></div>
+    <div id="vazio"><h2 id="vzT">Abrindo…</h2><p id="vzX"></p></div>
+    <div id="cheio" hidden>
+      <div class="cards" id="cards"></div>
+      <div class="folha"><h2>Desempenho Operacional</h2><div class="desemp" id="desemp"></div>
+        <h2>Desempenho por Cluster</h2><div class="rol"><table id="clus"></table></div></div>
+      <div class="folha" id="det" hidden><div class="dt"><h2 id="detTit"></h2><input type="search" id="detQ" placeholder="Buscar" aria-label="Buscar na lista"><button id="detCsv">Exportar</button><button id="detX">Fechar</button></div><div class="rol"><table id="detTab"></table></div></div>
+    </div>
+    <footer>Desenvolvido e atualizado por: Rafael Lopes</footer>
+  </main>
+</div>
+<div class="aviso" id="aviso" role="status"></div>
+<script src="firebase-app-compat.js?v=1"></script><script src="firebase-auth-compat.js?v=1"></script><script src="firebase-firestore-compat.js?v=1"></script>
+<script src="config.js?v=1"></script><script src="base.js?v=1"></script><script src="acesso.js?v=1"></script><script src="comum.js?v=1"></script><script src="entrada.js?v=1"></script><script src="painel.js?v=1"></script>
+</body>
+</html>
