@@ -127,7 +127,7 @@ $('#fCl').onchange=e=>{cluster=e.target.value;render()}; $('#fEmp').onchange=e=>
 
 /* ================= Bases: as mesmas do site Producao ================= */
 let COMP=null, MINHA=null, escolha='', baseId=null, manualJson='';
-const verMinha=()=>!!MINHA&&(escolha?escolha==='minha':!COMP||MINHA.meta.ref>=COMP.ref);
+const verMinha=()=>false; // cada um tem só a própria base; não há mais alternância
 function vazio(t,x){$('#vazio').hidden=false;$('#cheio').hidden=true;$('#vzT').textContent=t;$('#vzX').textContent=x||''}
 function refazer(){ if(!BASE.length) return; vincular(BASE); montarEquipe(); preparar(); render() }
 function mostrar(rows,meta){
@@ -135,18 +135,18 @@ function mostrar(rows,meta){
   $('#atual').textContent=new Date(meta.ref).toLocaleString('pt-BR').replace(',',''); render();
 }
 function faixas(){
-  const m=verMinha(); $('#minha').hidden=!MINHA; if(MINHA){$('#minhaTxt').textContent=m?`Você está vendo a sua base, de ${quando(MINHA.meta.ref)}. Só você vê.`:`Você está vendo a base da equipe, de ${quando(COMP.ref)}.`; $('#minhaBt').hidden=!COMP; $('#minhaBt').textContent=m?'Ver a da equipe':'Ver a minha'}
+  $('#minha').hidden=true; // não há base compartilhada: cada um carrega a sua
   const f=[!APOIO.pontos&&chegou.pontos&&'a tabela de PU (sem ela, cada ordem vale 1 ponto)',!APOIO.cad&&chegou.cad&&'o cadastro da equipe (sem ele, não há empresa, gerente nem supervisor)'].filter(Boolean);
   $('#falta').hidden=!f.length; $('#falta').textContent='Falta carregar '+f.join(' e ')+'.';
 }
 async function escolherBase(){
-  faixas(); const minha=verMinha(), meta=minha?{...MINHA.meta,id:'minha'+MINHA.meta.ref+MINHA.bytes.length}:COMP;
-  if(!meta) return vazio('Nenhuma base carregada',GESTOR?'Use "Carregar bases" e escolha a base do Zeus, a tabela de PU e a ABERTURA DE HORÁRIO. Pode marcar as três juntas.':'O gestor ainda não carregou a base.');
-  if(meta.id===baseId&&(minha||MODO!=='local')) return; baseId=meta.id; if(!BASE.length) vazio('Abrindo a base…');
-  try{const rows=await descompactar(minha?MINHA.bytes:await Acesso.lerBase(meta)); if(baseId===meta.id) mostrar(rows,meta)}
+  faixas(); const meta=COMP;
+  if(!meta) return vazio('Nenhuma base carregada','Clique em "Carregar bases" e escolha a base do Zeus, a tabela de PU e a ABERTURA DE HORÁRIO. Elas ficam só no seu navegador.');
+  if(meta.id===baseId) return; baseId=meta.id; if(!BASE.length) vazio('Abrindo a base…');
+  try{const rows=await descompactar(await Acesso.lerBase(meta)); if(baseId===meta.id) mostrar(rows,meta)}
   catch(e){if(baseId!==meta.id)return; baseId=null; BASE.length?aviso(erroPt(e)):vazio('Não foi possível abrir a base',erroPt(e))}
 }
-async function baseMudou(meta){ if(meta&&COMP&&meta.id!==COMP.id&&MINHA&&escolha==='minha'&&meta.ref>MINHA.meta.ref){escolha='';aviso('O gestor publicou uma base mais nova que a sua')} COMP=meta; await escolherBase() }
+async function baseMudou(meta){ COMP=meta; await escolherBase() }
 async function chegouApoio(t,d){ chegou[t]=true; usarApoio(t,d?{...d,bytes:null,rows:await descompactar(d.bytes,Object.keys(DEF_APOIO[t][0]))}:null); faixas(); refazer() }
 function chegouManual(j){ if((j||'')===manualJson) return; manualJson=j||''; const m=j?JSON.parse(j):{}; APOIO.manual={pontos:m.pontos||{},tec:m.tec||{}}; refazer() }
 
@@ -160,23 +160,20 @@ async function tipoPlanilha(f){
 async function carregarApoio(t,f){
   const [defs,ob]=DEF_APOIO[t], {rows,ref}=await lerXlsx(f,null,defs,ob); let x={ref,arquivo:f.name,linhas:rows.length}; if(t==='cad') x=juntarEmpresas(rows,x);
   const bytes=await compactar(rows,Object.keys(defs)); await Acesso.gravarApoio(t,x,bytes); await chegouApoio(t,{...x,bytes});
-  if(META&&!verMinha()){META.resumo=fazerResumo(); await Acesso.gravarResumo(META.resumo).catch(()=>{})} // mantém a capa do Producao em dia
 }
 async function carregarBase(f){
   const {rows,ref}=await lerXlsx(f,n=>aviso(`Lendo a base… ${fmt(n)} linhas`,true)), bytes=await compactar(rows), meta={v:VERSAO_BASE,ref,arquivo:f.name,linhas:rows.length,resumo:null};
-  const antes=BASE; try{BASE=derivar(rows,ref); montarEquipe(); meta.resumo=fazerResumo()} finally {BASE=antes; montarEquipe()}
-  if(!GESTOR){await Acesso.gravarMinha(meta,bytes); MINHA={meta,bytes}; escolha='minha'; return escolherBase()}
-  await Acesso.gravarBase(bytes,meta,(i,n)=>aviso(`Enviando a base… ${i} de ${n}`,true)); if(MODO==='local'){COMP={...meta,id:'local'};baseId='local';mostrar(rows,meta)}
+  await Acesso.gravarBase(bytes,meta); COMP={...meta,id:'local'}; baseId='local'; mostrar(rows,meta);
 }
 async function carregarTudo(files){
-  if(!LIBERADO||enviando||!files.length) return; enviando=true; $('#btCar').disabled=true; const l=[], er=[], ok=[], ord=['pontos','cad','base'], nome={pontos:'tabela de PU',cad:'cadastro da equipe',base:GESTOR?'base do Zeus':'base do Zeus, só para você'};
+  if(!LIBERADO||enviando||!files.length) return; enviando=true; $('#btCar').disabled=true; const l=[], er=[], ok=[], ord=['pontos','cad','base'], nome={pontos:'tabela de PU',cad:'cadastro da equipe',base:'base do Zeus'};
   aviso('Reconhecendo as planilhas…',true);
-  for(const f of files) try{ if(!/\.xls[xm]$/i.test(f.name)) throw new Error('não é .xlsx nem .xlsm'); const t=await tipoPlanilha(f); if(t!=='base'&&!GESTOR) throw new Error('esta planilha só o gestor troca'); l.push([t,f]) }catch(e){er.push(f.name+': '+erroPt(e))}
+  for(const f of files) try{ if(!/\.xls[xm]$/i.test(f.name)) throw new Error('não é .xlsx nem .xlsm'); const t=await tipoPlanilha(f); l.push([t,f]) }catch(e){er.push(f.name+': '+erroPt(e))}
   l.sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]));
   for(const [t,f] of l) try{ aviso('Lendo '+nome[t]+'…',true); await (t==='base'?carregarBase(f):carregarApoio(t,f)); ok.push(nome[t]) }catch(e){er.push(f.name+': '+erroPt(e))}
   enviando=false; $('#btCar').disabled=false; aviso((ok.length?'Carregado: '+ok.join(', ')+'. ':'')+(er.length?'Não entrou: '+er.join('; '):''),true); clearTimeout(carregarTudo.t); carregarTudo.t=setTimeout(()=>$('#aviso').style.display='none',er.length?12000:5000);
 }
-$('#btCar').onclick=()=>$('#arq').click(); $('#arq').onchange=e=>{carregarTudo([...e.target.files]);e.target.value=''}; $('#minhaBt').onclick=()=>{escolha=verMinha()?'equipe':'minha';escolherBase()};
+$('#btCar').onclick=()=>$('#arq').click(); $('#arq').onchange=e=>{carregarTudo([...e.target.files]);e.target.value=''};
 document.addEventListener('dragover',e=>e.preventDefault()); document.addEventListener('drop',e=>{e.preventDefault();carregarTudo([...e.dataTransfer.files])});
 $('#sair').onclick=()=>Acesso.sair(); $('#lkAc').href=SITE_PRODUCAO+'painel.html#acessos'; $('#lkSem').href=SITE_PRODUCAO+'painel.html#sem-cadastro';
 
@@ -185,11 +182,11 @@ let aberto=false;
 Acesso.observar(s=>{
   const ok=s.estado==='liberado'; $('#login').hidden=ok; $('#app').hidden=!ok;
   if(!ok){ if(aberto){BASE=OS=MO=[];$('#app').remove();location.reload();return} $('#sair2').hidden=!s.user; cartao(s); return }
-  if(aberto) return; aberto=LIBERADO=true; GESTOR=!!s.gestor; $('#quem').textContent=s.user?s.user.email:'modo de conferência'; $('#sair').hidden=!s.user; $('#lkAc').hidden=$('#lkSem').hidden=!GESTOR; if(!GESTOR) $('#btCar').textContent='Atualizar minha base';
+  if(aberto) return; aberto=LIBERADO=true; GESTOR=!!s.gestor; $('#quem').textContent=s.user?s.user.email:'modo de conferência'; $('#sair').hidden=!s.user; $('#lkAc').hidden=!GESTOR; $('#lkSem').hidden=true;
   ligarPl(); vazio('Abrindo…'); const er=e=>aviso(erroPt(e));
   for(const t of ['pontos','cad']) Acesso.observarApoio(t,d=>chegouApoio(t,d).catch(er),er);
   Acesso.observarManual(j=>{try{chegouManual(j)}catch(e){er(e)}},er);
-  Acesso.observarMeta(aplicarMeta,er); // meta de PU do gestor, ao vivo
-  const ver=()=>Acesso.observarBase(baseMudou,e=>vazio('Não foi possível abrir a base',erroPt(e))); GESTOR?ver():Acesso.lerMinha().then(x=>{MINHA=x;ver()});
+  Acesso.observarMeta(aplicarMeta,er); // meta de PU, só sua
+  Acesso.observarBase(baseMudou,e=>vazio('Não foi possível abrir a base',erroPt(e)));
 });
 $('#sair2').onclick=()=>Acesso.sair();

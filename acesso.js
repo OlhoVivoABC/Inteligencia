@@ -57,18 +57,18 @@ const Acesso = {
 
   /* ---------- base ---------- */
   observarBase(cb,err){ // meta da base atual, ou null
-    if(MODO==='local') return idb('get').then(x=>cb(x?x.meta:null)).catch(()=>cb(null));
+    if(MODO==='local'||DADOS_LOCAIS) return idb('get').then(x=>cb(x?x.meta:null)).catch(()=>cb(null));
     return db.collection('painel').doc('atual').onSnapshot(d=>cb(d.exists?d.data():null),err);
   },
   async lerBase(meta){
-    if(MODO==='local') return (await idb('get')).bytes;
+    if(MODO==='local'||DADOS_LOCAIS) return (await idb('get')).bytes;
     const ds=await Promise.all(Array.from({length:meta.partes},(_,i)=>db.collection('bases').doc(meta.id).collection('partes').doc(String(i)).get()));
     if(ds.some(d=>!d.exists)) throw new Error('A base está sendo trocada, tente de novo em instantes');
     const ps=ds.map(d=>d.data().b.toUint8Array()), t=new Uint8Array(ps.reduce((s,p)=>s+p.length,0)); let o=0; for(const p of ps){t.set(p,o);o+=p.length}
     return t;
   },
   async gravarBase(bytes,meta,andamento){
-    if(MODO==='local') return idb('put',{meta:{...meta,id:'local',partes:1},bytes});
+    if(MODO==='local'||DADOS_LOCAIS) return idb('put',{meta:{...meta,id:'local',partes:1},bytes});
     const TAM=900000, id=db.collection('bases').doc().id, partes=Math.ceil(bytes.length/TAM), col=i=>db.collection('bases').doc(i).collection('partes');
     const ant=await db.collection('painel').doc('atual').get();
     for(let i=0;i<partes;i++){ if(andamento) andamento(i+1,partes); await col(id).doc(String(i)).set({b:firebase.firestore.Blob.fromUint8Array(bytes.slice(i*TAM,(i+1)*TAM))}); }
@@ -79,59 +79,59 @@ const Acesso = {
 
   /* ---------- bases de apoio: painel/apoio_pontos e painel/apoio_cad ---------- */
   observarApoio(tipo,cb,err){
-    if(MODO==='local') return idb('get',null,'apoio_'+tipo).then(x=>cb(x||null)).catch(()=>cb(null));
+    if(MODO==='local'||DADOS_LOCAIS) return idb('get',null,'apoio_'+tipo).then(x=>cb(x||null)).catch(()=>cb(null));
     return db.collection('painel').doc('apoio_'+tipo).onSnapshot(d=>{if(!d.exists)return cb(null);const x=d.data();cb({...x,bytes:x.b.toUint8Array(),b:null})},err);
   },
   async gravarApoio(tipo,meta,bytes){
-    if(MODO==='local') return idb('put',{...meta,bytes},'apoio_'+tipo);
+    if(MODO==='local'||DADOS_LOCAIS) return idb('put',{...meta,bytes},'apoio_'+tipo);
     await db.collection('painel').doc('apoio_'+tipo).set({...meta,b:firebase.firestore.Blob.fromUint8Array(bytes)});
   },
   email:()=>MODO==='nuvem'&&auth.currentUser?auth.currentUser.email:'',
   async excluirApoio(tipo){
-    if(MODO==='local') return idb('del',null,'apoio_'+tipo);
+    if(MODO==='local'||DADOS_LOCAIS) return idb('del',null,'apoio_'+tipo);
     await db.collection('painel').doc('apoio_'+tipo).delete();
   },
   observarManual(cb,err){
-    if(MODO==='local') return idb('get',null,'apoio_manual').then(x=>cb(x||null)).catch(()=>cb(null));
+    if(MODO==='local'||DADOS_LOCAIS) return idb('get',null,'apoio_manual').then(x=>cb(x||null)).catch(()=>cb(null));
     return db.collection('painel').doc('apoio_manual').onSnapshot(d=>cb(d.exists?d.data().json:null),err);
   },
   observarMeta(cb,err){ // meta de PU atual, ou null se ninguém salvou
-    if(MODO==='local') return idb('get',null,'metaPU').then(x=>cb(typeof x==='number'?x:null)).catch(()=>cb(null));
+    if(MODO==='local'||DADOS_LOCAIS) return idb('get',null,'metaPU').then(x=>cb(typeof x==='number'?x:null)).catch(()=>cb(null));
     return db.collection('painel').doc('config').onSnapshot(d=>cb(d.exists?d.data().metaPU:null),err);
   },
   async gravarMeta(v){
-    if(MODO==='local') return idb('put',v,'metaPU');
+    if(MODO==='local'||DADOS_LOCAIS) return idb('put',v,'metaPU');
     await db.collection('painel').doc('config').set({metaPU:v,por:Acesso.email(),em:Date.now()},{merge:true});
   },
   async gravarManual(json){
-    if(MODO==='local') return idb('put',json,'apoio_manual');
+    if(MODO==='local'||DADOS_LOCAIS) return idb('put',json,'apoio_manual');
     await db.collection('painel').doc('apoio_manual').set({json});
   },
   async gravarResumo(resumo){
-    if(MODO==='local'){const x=await idb('get'); if(x){x.meta.resumo=resumo; await idb('put',x)} return}
+    if(MODO==='local'||DADOS_LOCAIS){const x=await idb('get'); if(x){x.meta.resumo=resumo; await idb('put',x)} return}
     await db.collection('painel').doc('atual').update({resumo});
   },
 
   /* ---------- PU Consolidada: um documento por dia em painel/pu_aaaa-mm-dd ---------- */
   observarDias(cb,err){
-    if(MODO==='local'){ this._dias=()=>idb('dias').then(cb).catch(()=>cb([])); return this._dias(); }
+    if(MODO==='local'||DADOS_LOCAIS){ this._dias=()=>idb('dias').then(cb).catch(()=>cb([])); return this._dias(); }
     const id=firebase.firestore.FieldPath.documentId();
     return db.collection('painel').where(id,'>=','pu_').where(id,'<','pu_~').onSnapshot(s=>cb(s.docs.map(d=>{const x=d.data();return {...x,bytes:x.b.toUint8Array(),b:null}})),err);
   },
   async gravarDia(meta,bytes){
     if(bytes.length>950000) throw new Error('O resumo deste dia ficou grande demais para o banco');
-    if(MODO==='local'){ await idb('put',{...meta,bytes},'pu_'+meta.dia); return this._dias&&this._dias(); }
+    if(MODO==='local'||DADOS_LOCAIS){ await idb('put',{...meta,bytes},'pu_'+meta.dia); return this._dias&&this._dias(); }
     await db.collection('painel').doc('pu_'+meta.dia).set({...meta,b:firebase.firestore.Blob.fromUint8Array(bytes)});
   },
   async excluirDia(dia){
-    if(MODO==='local'){ await idb('del',null,'pu_'+dia); return this._dias&&this._dias(); }
+    if(MODO==='local'||DADOS_LOCAIS){ await idb('del',null,'pu_'+dia); return this._dias&&this._dias(); }
     await db.collection('painel').doc('pu_'+dia).delete();
   }
 };
 function idb(op,val,chave='atual'){ return new Promise((ok,er)=>{ const q=indexedDB.open('atividades_dia',1);
   q.onupgradeneeded=()=>q.result.createObjectStore('b'); q.onerror=()=>er(q.error);
   q.onsuccess=()=>{const t=q.result.transaction('b',op==='get'||op==='dias'?'readonly':'readwrite').objectStore('b'),
-    r=op==='get'?t.get(chave):op==='dias'?t.getAll(IDBKeyRange.bound('pu_','pu_~')):op==='del'?t.delete(chave):op==='limpar'?t.delete(IDBKeyRange.bound('minha_','minha_~')):t.put(val,chave); r.onsuccess=()=>ok(r.result); r.onerror=()=>er(r.error)}; }); }
+    r=op==='get'?t.get(chave):op==='dias'?t.getAll(IDBKeyRange.bound('pu_','pu_~')):op==='del'?t.delete(chave):op==='limpar'?t.clear():t.put(val,chave); r.onsuccess=()=>ok(r.result); r.onerror=()=>er(r.error)}; }); }
 
 function erroPt(e){
   return ({'auth/invalid-email':'E-mail inválido.','auth/email-already-in-use':'Este e-mail já tem cadastro. Use "Entrar".','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.',

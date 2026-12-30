@@ -31,4 +31,8 @@ const SITE_PRODUCAO = "../Producao/";
 // Se um dia a planilha tiver a coluna EMPRESA, vale o que estiver nela.
 const EMPRESA_CADASTRO = "ICOMON";
 
+// Dados (base, PU, cadastro, metas, planejamento) ficam SÓ no navegador de cada
+// pessoa; nada é publicado para os outros. O login continua no Firebase.
+const DADOS_LOCAIS = true;
+
 const NOME_REGIONAL = "Regional São Paulo Capital";

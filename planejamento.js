@@ -6,7 +6,7 @@
    Téc. plan. = quantos técnicos o gestor vai colocar em cada atividade
    PU com o planejado = meta × pontos por ordem ÷ téc. plan. (no total: soma dos pontos das atividades que têm técnico planejado ÷ soma dos planejados)
    "Feito hoje" só aparece quando o dia da base combina com a tela: sábado e domingo no FDS, os outros no DU.
-   Só o gestor salva (Firestore painel/plan_...). As outras pessoas podem simular, sem gravar. */
+   Cada pessoa salva o próprio plano, só no navegador dela (IndexedDB plan_...). */
 const AT_PL=[['inst','Instalação'],['prev','Preventiva'],['rep','Reparo'],['serv','Serviços'],['me','M.E.'],['ret','Retiradas']];
 const ES_PL=[['altas','Altas'],['b2b','Altas B2B'],['rep','Reparo'],['me','ME'],['serv','Serviços']];
 const PAGS={producao:'Produção diária','planejamento-fds':'Planejamento FDS','planejamento-du':'Planejamento DU'};
@@ -132,7 +132,7 @@ function contaPl(anima=true){
   for(const [k] of ES_PL){const e=$(`#pl [data-e=${k}]`),v=d.est[k],l=d.lim[k]; e.classList.toggle('acima',v!=null&&l!=null&&v>l); e.classList.toggle('dentro',v!=null&&l!=null&&v<=l);
     e.querySelector('.regua i').style.transform=`scaleX(${(v||0)/mx})`; const u=e.querySelector('.regua u'); u.hidden=l==null; u.style.left=(l||0)/mx*100+'%'; e.querySelector('small').textContent=v==null||l==null?'':v>l?`${txPl(r2(v-l))} acima`:v<l?`folga de ${txPl(r2(l-v))}`:'no limite'}
   graficos(sal,nec,pl);
-  const s=SUJO.has(chPl()); $('#plVolta').hidden=!s; $('#plSalva').hidden=!s||!GESTOR; $('#plMsg').textContent=s?(GESTOR?'Alterações não salvas':'Simulação: só você vê'):'';
+  const s=SUJO.has(chPl()); $('#plVolta').hidden=!s; $('#plSalva').hidden=!s; $('#plMsg').textContent=s?'Alterações não salvas':'';
 }
 function mexeu(){ const p=atualPl(); JSON.stringify(p.d)===JSON.stringify(p.salvo)?SUJO.delete(chPl()):SUJO.add(chPl()); contaPl() }
 
@@ -190,15 +190,15 @@ $('#pl').addEventListener('click',async e=>{const b=e.target.closest('button'); 
   else if(b.id==='plVolta'){const p=atualPl();p.d=structuredClone(p.salvo);SUJO.delete(chPl());montarPl();$(`#pl [data-cl=${clPl}]`).focus()}
   else if(b.id==='plSalva'){ if($('#pl .erro')) return aviso('Há um valor que não é número. Corrija antes de salvar');
     const c=chPl(), p=PL[c], j=JSON.stringify(p.d), cobre=RES.cobre, z=b.getBoundingClientRect(); b.disabled=true;
-    try{ if(MODO==='local') await idb('put',j,'plan_'+c); else await db.collection('painel').doc('plan_'+c).set({json:j,por:Acesso.email(),em:Date.now()}); p.salvo=JSON.parse(j); JSON.stringify(p.d)===j?SUJO.delete(c):SUJO.add(c); aviso('Planejamento salvo para a equipe');
+    try{ if(MODO==='local'||DADOS_LOCAIS) await idb('put',j,'plan_'+c); else await db.collection('painel').doc('plan_'+c).set({json:j,por:Acesso.email(),em:Date.now()}); p.salvo=JSON.parse(j); JSON.stringify(p.d)===j?SUJO.delete(c):SUJO.add(c); aviso('Planejamento salvo para a equipe');
       if(cobre) confetti({particleCount:55,spread:70,startVelocity:28,angle:235,ticks:120,scalar:.85,colors:['#660099','#E6007E','#FFFFFF'],origin:{x:(z.left+z.width/2)/innerWidth,y:Math.max(0,z.bottom/innerHeight)},disableForReducedMotion:true}) }catch(er){aviso('Não foi salvo: '+erroPt(er))}
     b.disabled=false; contaPl() }});
 function chegouPl(c,j){ const p=PL[c]=PL[c]||{salvo:novoPl(),d:novoPl()}; let v; try{v={...novoPl(),...(j?JSON.parse(j):{})}; const n=x=>typeof x==='number'&&isFinite(x)&&x>=0; for(const g in novoPl()) if(g==='pu') v.pu=n(v.pu)?v.pu:null; else v[g]=Object.fromEntries(Object.entries(v[g]||{}).filter(([,x])=>n(x)))}catch(e){return}
   if(JSON.stringify(v)===JSON.stringify(p.salvo)) return; p.salvo=v; if(!SUJO.has(c)){p.d=structuredClone(v); if(pag!=='producao'&&c===chPl()) montarPl()} }
-function ligarPl(){ for(const t of ['fds','du']) for(const c of ['ABC','Mogi']){const k=t+'_'+c; if(MODO==='local') idb('get',null,'plan_'+k).then(j=>chegouPl(k,j)).catch(()=>{}); else db.collection('painel').doc('plan_'+k).onSnapshot(d=>chegouPl(k,d.exists?d.data().json:null),e=>aviso(erroPt(e)))} }
+function ligarPl(){ for(const t of ['fds','du']) for(const c of ['ABC','Mogi']){const k=t+'_'+c; if(MODO==='local'||DADOS_LOCAIS) idb('get',null,'plan_'+k).then(j=>chegouPl(k,j)).catch(()=>{}); else db.collection('painel').doc('plan_'+k).onSnapshot(d=>chegouPl(k,d.exists?d.data().json:null),e=>aviso(erroPt(e)))} }
 function atualizarPl(){ for(const r of OS) r.k=ativPl(r); if(pag!=='producao'&&$('#plPU')) contaPl() } // chamado quando a base muda
 
 function abrirPag(){ const h=location.hash.slice(1); pag=h in PAGS?h:'producao'; const pl=pag!=='producao'; document.body.classList.toggle('plan',pl);
   $('#pProd').hidden=pl; $('#pl').hidden=!pl; $('.filtros').hidden=pl; $('#titulo').textContent=PAGS[pag]; document.title=PAGS[pag]+' · '+NOME_SITE;
   document.querySelectorAll('.abas a').forEach(a=>a.hash.slice(1)===pag?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')); if(pl) montarPl(); else {fecharMover(); delete document.body.dataset.pl} }
-addEventListener('hashchange',abrirPag); addEventListener('beforeunload',e=>{if(GESTOR&&SUJO.size)e.preventDefault()});
+addEventListener('hashchange',abrirPag); addEventListener('beforeunload',e=>{if(SUJO.size)e.preventDefault()});

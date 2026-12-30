@@ -131,12 +131,10 @@ function verMeta(){
   if(g) g.dataset.dica='PU Projeção − a meta de PU ('+fx(META_PU,1)+')';
   if(md) md.dataset.dica='PU Projeção ÷ a meta de PU ('+fx(META_PU,1)+')';
   if(box._ed) return; // está sendo editada: não sobrescreve o campo
-  box.innerHTML = GESTOR
-    ? `<button class="meta-ed" title="Mudar a meta de PU (vale para todos)">Meta de PU <b>${fx(META_PU,1)}</b></button>`
-    : `<small>Meta de PU ${fx(META_PU,1)}</small>`;
+  box.innerHTML = `<button class="meta-ed" title="Mudar a meta de PU (vale só para você)">Meta de PU <b>${fx(META_PU,1)}</b></button>`;
 }
 function editarMeta(){
-  const box=$('#metaBox'); if(!box||box._ed||!GESTOR) return; box._ed=true;
+  const box=$('#metaBox'); if(!box||box._ed) return; box._ed=true;
   box.innerHTML=`<form class="meta-f"><label>Nova meta de PU<input type="text" inputmode="decimal" value="${fx(META_PU,1)}" aria-label="Nova meta de PU"></label><div class="meta-b"><button type="submit">Salvar</button><button type="button" class="x">Cancelar</button></div></form>`;
   const f=box.querySelector('form'), i=box.querySelector('input'); i.focus(); i.select();
   const sair=()=>{box._ed=false; verMeta()};
