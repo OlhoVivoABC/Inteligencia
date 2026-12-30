@@ -95,6 +95,14 @@ const Acesso = {
     if(MODO==='local') return idb('get',null,'apoio_manual').then(x=>cb(x||null)).catch(()=>cb(null));
     return db.collection('painel').doc('apoio_manual').onSnapshot(d=>cb(d.exists?d.data().json:null),err);
   },
+  observarMeta(cb,err){ // meta de PU atual, ou null se ninguém salvou
+    if(MODO==='local') return idb('get',null,'metaPU').then(x=>cb(typeof x==='number'?x:null)).catch(()=>cb(null));
+    return db.collection('painel').doc('config').onSnapshot(d=>cb(d.exists?d.data().metaPU:null),err);
+  },
+  async gravarMeta(v){
+    if(MODO==='local') return idb('put',v,'metaPU');
+    await db.collection('painel').doc('config').set({metaPU:v,por:Acesso.email(),em:Date.now()},{merge:true});
+  },
   async gravarManual(json){
     if(MODO==='local') return idb('put',json,'apoio_manual');
     await db.collection('painel').doc('apoio_manual').set({json});

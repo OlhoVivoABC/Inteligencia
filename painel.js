@@ -35,6 +35,7 @@ function preparar(){
       TODOS.push(x); if(!fora&&!semZona) MO.push(x) } }
   atualizarPl();
 }
+function aplicarMeta(v){ const n=typeof v==='number'&&isFinite(v)&&v>0?v:META_DEFAULT; if(n===META_PU){ if($('#metaBox')) verMeta(); return } META_PU=n; if(BASE.length) render(); else if($('#metaBox')) verMeta() }
 const noCl=x=>!cluster||(cluster==='nossos'?x.cl==='ABC'||x.cl==='Mogi':x.cl===cluster), noEmp=x=>!empresa||x.emp===empresa, noZona=x=>!zona||(x.zs?x.zs.has(zona):x.zona===zona);
 
 /* contas de um conjunto; ref = efetividade usada quando o recorte ainda não baixou nada */
@@ -188,6 +189,7 @@ Acesso.observar(s=>{
   ligarPl(); vazio('Abrindo…'); const er=e=>aviso(erroPt(e));
   for(const t of ['pontos','cad']) Acesso.observarApoio(t,d=>chegouApoio(t,d).catch(er),er);
   Acesso.observarManual(j=>{try{chegouManual(j)}catch(e){er(e)}},er);
+  Acesso.observarMeta(aplicarMeta,er); // meta de PU do gestor, ao vivo
   const ver=()=>Acesso.observarBase(baseMudou,e=>vazio('Não foi possível abrir a base',erroPt(e))); GESTOR?ver():Acesso.lerMinha().then(x=>{MINHA=x;ver()});
 });
 $('#sair2').onclick=()=>Acesso.sair();

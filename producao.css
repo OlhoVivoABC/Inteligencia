@@ -78,3 +78,16 @@ button.mais::before{content:"";flex:none;width:7px;height:7px;margin:0 11px 0 4p
 /* conferência da MO */
 #conta{color:#fff;font-size:13.5px;margin:-4px 0 10px}#conta summary{width:max-content;max-width:100%;cursor:pointer;padding:3px 14px;border-radius:8px;text-decoration:underline;text-underline-offset:3px}#conta summary:hover{background:rgb(24 0 48/.4)}
 #contaL{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px;margin-top:6px;padding:14px 18px;background:#fff;color:#3B1C63;border-radius:14px;line-height:1.5;overflow-wrap:anywhere}#contaL h3{margin:0 0 4px;font-size:15px}#contaL ul{margin:0;padding-left:18px}
+
+/* meta de PU editável */
+#metaBox{min-height:19px;margin-top:2px}
+.meta-ed{border:0;background:none;color:#5B4A6E;font-size:12.5px;padding:2px 0;cursor:pointer;text-align:left;border-bottom:1px dashed #B9A7CC}
+.meta-ed b{font-weight:800;color:#3B1C63}
+.meta-ed:hover{color:var(--roxo);border-bottom-color:var(--roxo)}
+.meta-f{display:flex;flex-direction:column;gap:5px}
+.meta-f label{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;color:#5B4A6E}
+.meta-f input{width:70px;height:30px;border:1px solid var(--roxo);border-radius:6px;padding:0 7px;font-size:16px;font-weight:700;color:#3B1C63;background:#fff}
+.meta-f input.erro{border-color:#C4006B;background:#FFE4F1}
+.meta-b{display:flex;gap:5px}
+.meta-f button{height:27px;border:1px solid var(--roxo);background:var(--roxo);color:#fff;border-radius:6px;padding:0 9px;font-size:12px;font-weight:600}
+.meta-f button.x{background:#fff;color:var(--roxo)}

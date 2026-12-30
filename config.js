@@ -21,7 +21,8 @@ const EMAIL_GESTOR = "olhovivoabcmogi@gmail.com";
 const NOME_SITE = "Painel do Núcleo de Inteligência";
 
 // Meta de PU por técnico: usada no Atingimento e no GAP OVER
-const META_PU = 3;
+const META_DEFAULT = 3;        // valor usado quando ainda não há meta salva
+let META_PU = META_DEFAULT;    // o gestor muda na própria tela; fica salvo em painel/config
 // Produção baixa: técnico com PU acima de zero e abaixo deste valor
 const PU_BAIXA = 1.6;
 // Site onde ficam os acessos, as bases e o "Sem cadastro"

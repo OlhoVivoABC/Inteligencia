@@ -26,12 +26,12 @@ function verIndicadores(X,mesmo){
   if(!R.firstChild){
     const um=([id,t,,,,det,d])=>det?`<button class="in" data-det="${det}" data-dica="${esc(d)}. Clique para ver a lista"><span>${esc(t)}</span>${NUM(id)}</button>`:`<div class="in" data-dica="${esc(d)}"><span>${esc(t)}</span>${NUM(id)}</div>`;
     R.innerHTML=`<div class="g1">${I.slice(0,3).map(um).join('')}</div><div class="g2">${I.slice(3).map(um).join('')}</div>
-      <div class="alvo"><div class="md" data-dica="PU Projeção ÷ meta de ${fx(META_PU,1)}"><div id="medidor" aria-hidden="true"></div><div class="mdv"><span>Atingimento</span>${NUM('at')}</div></div><div class="gap" data-dica="PU Projeção − meta de ${fx(META_PU,1)}"><span>GAP OVER</span>${NUM('gap')}<small>Meta de PU ${fx(META_PU,1)}</small></div></div>`;
+      <div class="alvo"><div class="md" data-dica="PU Projeção ÷ meta de ${fx(META_PU,1)}"><div id="medidor" aria-hidden="true"></div><div class="mdv"><span>Atingimento</span>${NUM('at')}</div></div><div class="gap"><span>GAP OVER</span>${NUM('gap')}<div id="metaBox"></div></div></div>`;
     tippyDelegate(R,{target:'[data-dica]',theme:'vivo',delay:[350,0],content:'',onShow:i=>{i.setContent(i.reference.dataset.dica)}});
   }
   for(const [id,,v,c,s] of I) por(R,id,v,c,s);
   por(R,'at',X.at*100,0,'%'); por(R,'gap',X.gap,2);
-  $('.alvo').dataset.f=!isFinite(X.at)?'':X.at>=1?'ok':X.at>=.9?'med':'ruim';
+  $('.alvo').dataset.f=!isFinite(X.at)?'':X.at>=1?'ok':X.at>=.9?'med':'ruim'; verMeta();
   // o medidor vai de 0 a 150% da meta; o risco escuro é a meta
   const v=isFinite(X.at)?Math.max(0,Math.min(1.5,X.at)):0, arco={type:'gauge',startAngle:200,endAngle:-20,min:0,max:1.5,radius:'116%',center:['50%','64%'],axisTick:{show:false},splitLine:{show:false},axisLabel:{show:false},title:{show:false},detail:{show:false}};
   grafico($('#medidor'),{animationDurationUpdate:900,series:[
@@ -123,3 +123,29 @@ function verDetalhe(abre){
 function mostrarOrigem(el){ // se o número clicado ficou atrás do painel, a página sobe até ele aparecer
   voltarPara=el; if(!el?.isConnected) return; const f=el.getBoundingClientRect().bottom-(innerHeight-$('#det').offsetHeight)+14; if(f>0) scrollBy({top:f,behavior:CALMO.matches?'auto':'smooth'});
 }
+
+/* ---------- Meta de PU: texto para todos, editável para o gestor ---------- */
+function verMeta(){
+  const box=$('#metaBox'); if(!box) return;
+  const g=$('.gap'), md=$('.md'); // mantém as dicas com a meta atual
+  if(g) g.dataset.dica='PU Projeção − a meta de PU ('+fx(META_PU,1)+')';
+  if(md) md.dataset.dica='PU Projeção ÷ a meta de PU ('+fx(META_PU,1)+')';
+  if(box._ed) return; // está sendo editada: não sobrescreve o campo
+  box.innerHTML = GESTOR
+    ? `<button class="meta-ed" title="Mudar a meta de PU (vale para todos)">Meta de PU <b>${fx(META_PU,1)}</b></button>`
+    : `<small>Meta de PU ${fx(META_PU,1)}</small>`;
+}
+function editarMeta(){
+  const box=$('#metaBox'); if(!box||box._ed||!GESTOR) return; box._ed=true;
+  box.innerHTML=`<form class="meta-f"><label>Nova meta de PU<input type="text" inputmode="decimal" value="${fx(META_PU,1)}" aria-label="Nova meta de PU"></label><div class="meta-b"><button type="submit">Salvar</button><button type="button" class="x">Cancelar</button></div></form>`;
+  const f=box.querySelector('form'), i=box.querySelector('input'); i.focus(); i.select();
+  const sair=()=>{box._ed=false; verMeta()};
+  f.querySelector('.x').onclick=sair;
+  i.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();sair()}});
+  f.onsubmit=e=>{e.preventDefault(); const v=numPl(i.value);
+    if(v==null||v<=0){i.classList.add('erro'); i.select(); return}
+    box._ed=false; verMeta(); // mostra o novo valor já; o banco confirma em seguida
+    Acesso.gravarMeta(v).then(()=>aplicarMeta(v)).catch(er=>{aviso('Não deu para salvar a meta: '+erroPt(er))});
+  };
+}
+document.addEventListener('click',e=>{ if(e.target.closest('.meta-ed')) editarMeta(); });
